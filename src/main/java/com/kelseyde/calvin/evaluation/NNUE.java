@@ -182,7 +182,9 @@ public class NNUE {
 
         Accumulator prev = accumulatorStack[current];
         Accumulator curr = accumulatorStack[++current];
-        curr.copyFrom(prev);
+
+        curr.mirrored[Colour.WHITE] = prev.mirrored[Colour.WHITE];
+        curr.mirrored[Colour.BLACK] = prev.mirrored[Colour.BLACK];
 
         boolean white = board.isWhite();
         Piece piece = board.pieceAt(move.from());
@@ -215,6 +217,9 @@ public class NNUE {
                 mirror = !mirror;
             }
             int bucket = white ? whiteKingBucket : blackKingBucket;
+            // The refresh rebuilds only the side-to-move's perspective, and the update is then applied in-place
+            // on 'curr', so the other perspective must first be copied over from 'prev'.
+            curr.copyFrom(white ? prev.blackFeatures : prev.whiteFeatures, !white);
             fullRefresh(board, curr, white, mirror, bucket);
             curr.apply(curr, update, whiteWeights, blackWeights);
         } else {

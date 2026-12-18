@@ -111,6 +111,7 @@ public class EngineConfig {
     private final Tunable seReductionOffset      = new Tunable("SeReductionOffset", 1, 0, 3, 1);
     private final Tunable seReductionDivisor     = new Tunable("SeReductionDivisor", 3, 1, 4, 1);
     private final Tunable seDoubleExtMargin      = new Tunable("SeDoubleExtMargin", 19, 0, 32, 5);
+    private final Tunable multicutLerpFactor     = new Tunable("MulticutLerpFactor", 50, 0, 100, 10);
     private final Tunable ttExtensionDepth       = new Tunable("TtExtDepth", 6, 0, 12, 1);
     private final Tunable hindsightExtLimit      = new Tunable("HindsightExtensionLimit", 3, 2, 5, 1);
     private final Tunable hindsightEvalDiff      = new Tunable("HindsightEvalDiff", 2, -100, 100, 20);
@@ -187,7 +188,7 @@ public class EngineConfig {
                 aspDeltaMinExpansions, seeValuePawn, seeValueKnight, seeValueBishop, seeValueRook, seeValueQueen,
                 corrPawnWeight, corrNonPawnWeight, corrCounterWeight, hindsightEvalDiff, rfpNotImprovingMargin,
                 rfpNotWorseningMargin, rfpNotParentPvMargin, complexityTmMinDepth, complexityTmDiffBase,
-                complexityTmScaleBase, complexityTmScaleMax, complexityTmScaleDiv
+                complexityTmScaleBase, complexityTmScaleMax, complexityTmScaleDiv, multicutLerpFactor
         );
     }
 
@@ -581,6 +582,10 @@ public class EngineConfig {
 
     public int seDoubleExtMargin() {
         return seDoubleExtMargin.value;
+    }
+
+    public int multicutLerpFactor() {
+        return multicutLerpFactor.value;
     }
 
     public int ttExtensionDepth() {

@@ -81,4 +81,8 @@ public class Score {
     public static boolean isFiftyMoveRule(Board board) {
         return board.getState().getHalfMoveClock() >= 100;
     }
+
+    public static int lerp(int a, int b, int factor) {
+        return (a * (100 - factor) + b * factor) / 100;
+    }
 }

@@ -544,6 +544,8 @@ public class Searcher implements Search {
                     else
                         extension = 1;
                 }
+                else if (score >= beta)
+                    return isMate(score) ? beta : Score.lerp(score, beta, config.multicutLerpFactor());
                 else if (ttEntry.score() >= beta)
                     extension = -3;
                 else if (cutNode)

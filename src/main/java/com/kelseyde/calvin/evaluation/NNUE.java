@@ -43,7 +43,7 @@ public class NNUE {
                     7, 7, 7, 7, 7, 7, 7, 7,
             })
             .quantisations(new int[]{255, 64})
-            .scale(500)
+            .scale(153)
             .build();
 
     private static final int STACK_SIZE = Search.MAX_DEPTH + 1;

@@ -9,7 +9,12 @@ public abstract class AbstractHistoryTable {
     }
 
     protected short gravity(short current, short update) {
-        return (short) (current + update - current * Math.abs(update) / scoreMax);
+//        return (short) (current + update - current * Math.abs(update) / scoreMax);
+        return gravityWithBase(current, update, current);
+    }
+
+    protected short gravityWithBase(short current, short update, short base) {
+        return (short) (current + update - base * Math.abs(update) / scoreMax);
     }
 
 }

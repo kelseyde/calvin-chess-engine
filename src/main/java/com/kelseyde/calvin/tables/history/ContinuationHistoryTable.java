@@ -16,9 +16,9 @@ public class ContinuationHistoryTable extends AbstractHistoryTable {
         super((short) config.contHistMaxScore());
     }
 
-    public void add(Move prevMove, Piece prevPiece, Move currMove, Piece currPiece, boolean white, int bonus) {
+    public void add(Move prevMove, Piece prevPiece, Move currMove, Piece currPiece, boolean white, int total, int bonus) {
         short current = get(prevMove, prevPiece, currMove, currPiece, white);
-        short update = gravity(current, (short) bonus);
+        short update = gravityWithBase(current, (short) bonus, (short) total);
         set(prevMove, prevPiece, currMove, currPiece, update, white);
     }
 

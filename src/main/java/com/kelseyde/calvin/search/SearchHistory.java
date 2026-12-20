@@ -64,12 +64,13 @@ public class SearchHistory {
         short scale = good ? (short) config.contHistBonusScale() : (short) config.contHistMalusScale();
         short max = good ? (short) config.contHistBonusMax() : (short) config.contHistMalusMax();
         short bonus = good ? bonus(depth, scale, max) : malus(depth, scale, max);
+        short totalScore = (short) contHistTable.get(move, piece, white, ply, config.contHistPlies(), ss);
         for (int prevPly : config.contHistPlies()) {
             SearchStackEntry prevEntry = ss.get(ply - prevPly);
             if (prevEntry != null && prevEntry.move != null) {
                 Move prevMove = prevEntry.move;
                 Piece prevPiece = prevEntry.piece;
-                contHistTable.add(prevMove, prevPiece, move, piece, white, bonus);
+                contHistTable.add(prevMove, prevPiece, move, piece, white, totalScore, bonus);
             }
         }
 

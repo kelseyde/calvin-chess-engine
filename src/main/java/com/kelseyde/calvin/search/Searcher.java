@@ -531,7 +531,8 @@ public class Searcher implements Search {
                     && ttEntry.flag() != HashFlag.UPPER
                     && ttEntry.depth() >= depth - config.seTtDepthMargin()) {
 
-                int sBeta = Math.max(-Score.MATE + 1, ttEntry.score() - depth * config.seBetaMargin() / 16);
+                int sBetaMargin = config.seBetaMargin() + (ttPv && !pvNode ? config.sBetaWasPvMargin() : 0);
+                int sBeta = Math.max(-Score.MATE + 1, ttEntry.score() - depth * sBetaMargin / 16);
                 int sDepth = (depth - config.seReductionOffset()) / config.seReductionDivisor();
 
                 curr.excludedMove = move;

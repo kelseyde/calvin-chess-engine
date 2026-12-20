@@ -693,7 +693,7 @@ public class Searcher implements Search {
         if (!inCheck
             && !singularSearch
             && Score.isDefined(bestScore)
-            && (bestMove == null || board.isQuiet(bestMove))
+            && (bestMove == null || board.isQuiet(bestMove) || !SEE.see(config, board, bestMove, 0))
             && !(flag == HashFlag.LOWER && uncorrectedEval >= bestScore)
             && !(flag == HashFlag.UPPER && uncorrectedEval <= bestScore)) {
             // Update the correction history table with the current search score, to improve future static evaluations.

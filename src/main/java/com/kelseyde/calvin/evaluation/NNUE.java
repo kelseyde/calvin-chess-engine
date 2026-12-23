@@ -34,12 +34,13 @@ public class NNUE {
     public static final Network NETWORK = Network.fromFile("calvin_multilayer.nnue");
 
     private static final int STACK_SIZE = Search.MAX_DEPTH + 1;
-    private static final VectorSpecies<Short> SHORT_SPECIES = ShortVector.SPECIES_PREFERRED.length() > Network.L2_SIZE
+    static final VectorSpecies<Short> SHORT_SPECIES = ShortVector.SPECIES_PREFERRED.length() > Network.L2_SIZE
             ? ShortVector.SPECIES_256
             : ShortVector.SPECIES_PREFERRED;
     private static final VectorSpecies<Integer> INT_SPECIES = SHORT_SPECIES.withLanes(int.class);
 
     private final short[] l0Outputs = new short[Network.L1_SIZE];
+    private final short[] nonZeroes = new short[Network.L1_SIZE];
     private final int[] l1Outputs = new int[Network.L2_SIZE * 2];
     private final int[] l2Outputs = new int[Network.L3_SIZE];
 
@@ -83,7 +84,8 @@ public class NNUE {
 
         activateL0(us, 0);
         activateL0(them, Network.L1_SIZE / 2);
-        propagateL1(outputBucket);
+        int nonZeroCount = Sparse.findNonZeroes(l0Outputs, nonZeroes);
+        propagateL1(outputBucket, nonZeroCount);
         propagateL2(outputBucket);
         int raw = propagateL3(outputBucket);
         int quantised = (int) ((long) raw * Network.SCALE / Network.Q4);
@@ -107,7 +109,7 @@ public class NNUE {
     }
 
     // Java Vector API has no dpbusd equivalent, so we need to use shorts in place of bytes for the inputs and weights
-    private void propagateL1(int outputBucket) {
+    private void propagateL1(int outputBucket, int nonZeroCount) {
 
         short[] weights = NETWORK.l1Weights()[outputBucket];
         int[] biases = NETWORK.l1Biases()[outputBucket];
@@ -115,15 +117,29 @@ public class NNUE {
             IntVector sumLoVector = IntVector.fromArray(INT_SPECIES, biases, out);
             IntVector sumHiVector = IntVector.fromArray(INT_SPECIES, biases, out + INT_SPECIES.length());
 
-            for (int in = 0; in < l0Outputs.length; in += 2) {
-                int offset = in * Network.L2_SIZE + out;
-                ShortVector weightVector1 = ShortVector.fromArray(SHORT_SPECIES, weights, offset);
-                ShortVector productVector1 = weightVector1.mul(l0Outputs[in]);
-                ShortVector weightVector2 = ShortVector.fromArray(SHORT_SPECIES, weights, offset + Network.L2_SIZE);
-                ShortVector productVector2 = weightVector2.mul(l0Outputs[in + 1]);
+            int i = 0;
+            while (i + 1 < nonZeroCount) {
+                short nnz1 = nonZeroes[i];
+                short nnz2 = nonZeroes[i + 1];
+                int offset1 = nnz1 * Network.L2_SIZE + out;
+                int offset2 = nnz2 * Network.L2_SIZE + out;
+                ShortVector weightVector1 = ShortVector.fromArray(SHORT_SPECIES, weights, offset1);
+                ShortVector weightVector2 = ShortVector.fromArray(SHORT_SPECIES, weights, offset2);
+                ShortVector productVector1 = weightVector1.mul(l0Outputs[nnz1]);
+                ShortVector productVector2 = weightVector2.mul(l0Outputs[nnz2]);
                 ShortVector sumVector = productVector1.add(productVector2);
                 sumLoVector = sumLoVector.add(sumVector.convert(S2I, 0));
                 sumHiVector = sumHiVector.add(sumVector.convert(S2I, 1));
+                i += 2;
+            }
+
+            if (i < nonZeroCount) {
+                short nnz = nonZeroes[i];
+                int offset = nnz * Network.L2_SIZE + out;
+                ShortVector weightVector = ShortVector.fromArray(SHORT_SPECIES, weights, offset);
+                ShortVector productVector = weightVector.mul(l0Outputs[nnz]);
+                sumLoVector = sumLoVector.add(productVector.convert(S2I, 0));
+                sumHiVector = sumHiVector.add(productVector.convert(S2I, 1));
             }
 
             activateL1(sumLoVector, out);

@@ -39,7 +39,6 @@ public class NNUE {
             : ShortVector.SPECIES_PREFERRED;
     private static final VectorSpecies<Integer> INT_SPECIES = SHORT_SPECIES.withLanes(int.class);
 
-    // Re-used every time eval is called
     private final short[] l0Outputs = new short[Network.L1_SIZE];
     private final int[] l1Outputs = new int[Network.L2_SIZE * 2];
     private final int[] l2Outputs = new int[Network.L3_SIZE];
@@ -107,6 +106,7 @@ public class NNUE {
 
     }
 
+    // Java Vector API has no dpbusd equivalent, so we need to use shorts in place of bytes for the inputs and weights
     private void propagateL1(int outputBucket) {
 
         short[] weights = NETWORK.l1Weights()[outputBucket];

@@ -47,7 +47,7 @@ public record Network(short[][] l0Weights,
     public static final int Q3 = Q * Q * Q;
     public static final int Q4 = Q * Q * Q * Q;
     public static final int Q_BITS = Integer.numberOfTrailingZeros(Q);
-    public static final int SCALE = 400;
+    public static final int SCALE = 154;
 
     public static Network fromFile(String fileName) {
         try (InputStream inputStream = Network.class.getClassLoader().getResourceAsStream(fileName)) {
@@ -63,7 +63,7 @@ public record Network(short[][] l0Weights,
     }
 
     public int inputBucketCount() {
-        return INPUT_BUCKETS.length;
+        return (int) Arrays.stream(INPUT_BUCKETS).distinct().count();
     }
 
     public static int getOutputBucket(Board board) {

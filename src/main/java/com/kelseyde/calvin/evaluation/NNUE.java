@@ -5,11 +5,16 @@ import com.kelseyde.calvin.board.Bits.File;
 import com.kelseyde.calvin.board.Bits.Square;
 import com.kelseyde.calvin.evaluation.Accumulator.AccumulatorUpdate;
 import com.kelseyde.calvin.evaluation.InputBucketCache.BucketCacheEntry;
-import com.kelseyde.calvin.evaluation.activation.Activation;
 import com.kelseyde.calvin.search.Search;
 import com.kelseyde.calvin.uci.UCI;
+import jdk.incubator.vector.IntVector;
+import jdk.incubator.vector.ShortVector;
+import jdk.incubator.vector.VectorOperators;
+import jdk.incubator.vector.VectorSpecies;
 
 import java.util.Arrays;
+
+import static jdk.incubator.vector.VectorOperators.S2I;
 
 /**
  * Calvin's evaluation function is an Efficiently Updatable Neural Network (NNUE).
@@ -26,27 +31,17 @@ import java.util.Arrays;
  */
 public class NNUE {
 
-    public static final Network NETWORK = Network.builder()
-            .file("calvin1024_16b_hobbes_data.nnue")
-            .inputSize(768)
-            .hiddenSize(1024)
-            .activation(Activation.SCReLU)
-            .horizontalMirror(true)
-            .inputBuckets(new int[] {
-                    0,  1,  2,  3, 3, 2, 1,  0,
-                    4,  5,  6,  7, 7, 6, 5,  4,
-                    8,  8,  9,  9, 9, 9, 8,  8,
-                    10, 10, 11, 11, 11, 11, 10, 10,
-                    12, 12, 13, 13, 13, 13, 12, 12,
-                    12, 12, 13, 13, 13, 13, 12, 12,
-                    14, 14, 15, 15, 15, 15, 14, 14,
-                    14, 14, 15, 15, 15, 15, 14, 14
-            })
-            .quantisations(new int[]{255, 64})
-            .scale(153)
-            .build();
+    public static final Network NETWORK = Network.fromFile("calvin_multilayer.nnue");
 
     private static final int STACK_SIZE = Search.MAX_DEPTH + 1;
+    private static final VectorSpecies<Short> SHORT_SPECIES = ShortVector.SPECIES_PREFERRED.length() > Network.L2_SIZE
+            ? ShortVector.SPECIES_256
+            : ShortVector.SPECIES_PREFERRED;
+    private static final VectorSpecies<Integer> INT_SPECIES = SHORT_SPECIES.withLanes(int.class);
+
+    private final short[] l0Outputs = new short[Network.L1_SIZE];
+    private final int[] l1Outputs = new int[Network.L2_SIZE * 2];
+    private final int[] l2Outputs = new int[Network.L3_SIZE];
 
     private Accumulator[] accumulatorStack;
     private InputBucketCache bucketCache;
@@ -57,7 +52,7 @@ public class NNUE {
         this.current = 0;
         this.accumulatorStack = new Accumulator[STACK_SIZE];
         for (int i = 0; i < STACK_SIZE; i++) {
-            this.accumulatorStack[i] = new Accumulator(NETWORK.hiddenSize());
+            this.accumulatorStack[i] = new Accumulator();
         }
         this.bucketCache = new InputBucketCache(NETWORK.inputBucketCount());
     }
@@ -67,7 +62,7 @@ public class NNUE {
         this.current = 0;
         this.accumulatorStack = new Accumulator[STACK_SIZE];
         for (int i = 0; i < STACK_SIZE; i++) {
-            this.accumulatorStack[i] = new Accumulator(NETWORK.hiddenSize());
+            this.accumulatorStack[i] = new Accumulator();
         }
         this.bucketCache = new InputBucketCache(NETWORK.inputBucketCount());
         fullRefresh(board);
@@ -84,9 +79,109 @@ public class NNUE {
         short[] us = white ? acc.whiteFeatures : acc.blackFeatures;
         short[] them = white ? acc.blackFeatures : acc.whiteFeatures;
 
-        int eval = NETWORK.activation().forward(us, them);
-        eval = scaleEvaluation(board, eval);
-        return eval;
+        int outputBucket = Network.getOutputBucket(board);
+
+        activateL0(us, 0);
+        activateL0(them, Network.L1_SIZE / 2);
+        propagateL1(outputBucket);
+        propagateL2(outputBucket);
+        int raw = propagateL3(outputBucket);
+        int quantised = (int) ((long) raw * Network.SCALE / Network.Q4);
+        return scaleEvaluation(board, quantised);
+
+    }
+
+    // Clip the features to [0, 255] space, multiply the left and right halves, and shift down to [0, 127] space.
+    private void activateL0(short[] features, int offset) {
+
+        for (int i = 0; i < Network.L1_SIZE / 2; i += SHORT_SPECIES.length()) {
+            ShortVector leftVector = ShortVector.fromArray(SHORT_SPECIES, features, i);
+            ShortVector leftClippedVector = leftVector.max((short) 0).min((short) Network.L0_QUANT);
+            ShortVector rightVector = ShortVector.fromArray(SHORT_SPECIES, features, i + Network.L1_SIZE / 2);
+            ShortVector rightClippedVector = rightVector.max((short) 0).min((short) Network.L0_QUANT);
+            ShortVector mulVector = leftClippedVector.mul(rightClippedVector);
+            ShortVector shiftVector = mulVector.lanewise(VectorOperators.LSHR, Network.L0_SHIFT);
+            shiftVector.intoArray(l0Outputs, i + offset);
+        }
+
+    }
+
+    // Java Vector API has no dpbusd equivalent, so we need to use shorts in place of bytes for the inputs and weights
+    private void propagateL1(int outputBucket) {
+
+        short[] weights = NETWORK.l1Weights()[outputBucket];
+        int[] biases = NETWORK.l1Biases()[outputBucket];
+        for (int out = 0; out < Network.L2_SIZE; out += SHORT_SPECIES.length()) {
+            IntVector sumLoVector = IntVector.fromArray(INT_SPECIES, biases, out);
+            IntVector sumHiVector = IntVector.fromArray(INT_SPECIES, biases, out + INT_SPECIES.length());
+
+            for (int in = 0; in < l0Outputs.length; in += 2) {
+                int offset = in * Network.L2_SIZE + out;
+                ShortVector weightVector1 = ShortVector.fromArray(SHORT_SPECIES, weights, offset);
+                ShortVector productVector1 = weightVector1.mul(l0Outputs[in]);
+                ShortVector weightVector2 = ShortVector.fromArray(SHORT_SPECIES, weights, offset + Network.L2_SIZE);
+                ShortVector productVector2 = weightVector2.mul(l0Outputs[in + 1]);
+                ShortVector sumVector = productVector1.add(productVector2);
+                sumLoVector = sumLoVector.add(sumVector.convert(S2I, 0));
+                sumHiVector = sumHiVector.add(sumVector.convert(S2I, 1));
+            }
+
+            activateL1(sumLoVector, out);
+            activateL1(sumHiVector, out + INT_SPECIES.length());
+        }
+
+    }
+
+    // Dual activation: first half of outputs are activated with CReLU, second half with CSReLU.
+    private void activateL1(IntVector sumVector, int offset) {
+        IntVector shiftVector = sumVector.lanewise(VectorOperators.ASHR, Network.L1_SHIFT);
+        IntVector clippedVector = shiftVector.max(-Network.Q).min(Network.Q);
+        IntVector creluVector = clippedVector.max(0).lanewise(VectorOperators.LSHL, Network.Q_BITS);
+        IntVector csreluVector = clippedVector.mul(clippedVector);
+        creluVector.intoArray(l1Outputs, offset);
+        csreluVector.intoArray(l1Outputs, offset + Network.L2_SIZE);
+    }
+
+    private void propagateL2(int outputBucket) {
+
+        int[] weights = NETWORK.l2Weights()[outputBucket];
+        int[] biases = NETWORK.l2Biases()[outputBucket];
+        for (int out = 0; out < Network.L3_SIZE; out += 2 * INT_SPECIES.length()) {
+
+            IntVector sumVector1 = IntVector.fromArray(INT_SPECIES, biases, out);
+            IntVector sumVector2 = IntVector.fromArray(INT_SPECIES, biases, out + INT_SPECIES.length());
+
+            for (int in = 0; in < Network.L2_SIZE * 2; in++) {
+                int offset = in * Network.L3_SIZE + out;
+                IntVector inputVector = IntVector.broadcast(INT_SPECIES, l1Outputs[in]);
+                IntVector weightVector1 = IntVector.fromArray(INT_SPECIES, weights, offset);
+                IntVector weightVector2 = IntVector.fromArray(INT_SPECIES, weights, offset + INT_SPECIES.length());
+                IntVector productVector1 = inputVector.mul(weightVector1);
+                IntVector productVector2 = inputVector.mul(weightVector2);
+                sumVector1 = sumVector1.add(productVector1);
+                sumVector2 = sumVector2.add(productVector2);
+            }
+
+            IntVector clippedVector1 = sumVector1.max(0).min(Network.Q3);
+            IntVector clippedVector2 = sumVector2.max(0).min(Network.Q3);
+            clippedVector1.intoArray(l2Outputs, out);
+            clippedVector2.intoArray(l2Outputs, out + INT_SPECIES.length());
+
+        }
+
+    }
+
+    private int propagateL3(int outputBucket) {
+
+        int[] weights = NETWORK.l3Weights()[outputBucket];
+        int bias = NETWORK.l3Biases()[outputBucket];
+        IntVector sumVector = IntVector.zero(INT_SPECIES);
+        for (int i = 0; i < Network.L3_SIZE; i += INT_SPECIES.length()) {
+            IntVector outVector = IntVector.fromArray(INT_SPECIES, l2Outputs, i);
+            IntVector weightVector = IntVector.fromArray(INT_SPECIES, weights, i);
+            sumVector = sumVector.add(outVector.mul(weightVector));
+        }
+        return sumVector.reduceLanes(VectorOperators.ADD) + bias;
 
     }
 
@@ -116,11 +211,11 @@ public class NNUE {
         if (cachedFeatures == null) {
             // If there is no cached accumulator for this bucket, then we will need to
             // reset every feature in the accumulator to the initial bias value.
-            cachedFeatures = Arrays.copyOf(NETWORK.inputBiases(), NETWORK.inputBiases().length);
+            cachedFeatures = Arrays.copyOf(NETWORK.l0Biases(), NETWORK.l0Biases().length);
         }
         acc.copyFrom(cachedFeatures, whitePerspective);
 
-        short[] weights = NETWORK.inputWeights()[bucket];
+        short[] weights = NETWORK.l0Weights()[bucket];
 
         int addIndex = 0, subIndex = 0;
         Feature[] adds = new Feature[32];
@@ -168,8 +263,8 @@ public class NNUE {
         // Finally, update the cache entry with the new board state and accumulated features.
         cacheEntry.bitboards = Arrays.copyOf(board.getBitboards(), Piece.COUNT + 2);
         if (cacheEntry.features == null)
-            cacheEntry.features = new short[NETWORK.hiddenSize()];
-        Accumulator.vectorCopy(whitePerspective ? acc.whiteFeatures : acc.blackFeatures, cacheEntry.features, NETWORK.hiddenSize());
+            cacheEntry.features = new short[Network.L1_SIZE];
+        Accumulator.vectorCopy(whitePerspective ? acc.whiteFeatures : acc.blackFeatures, cacheEntry.features, Network.L1_SIZE);
 
     }
 
@@ -195,8 +290,8 @@ public class NNUE {
         int whiteKingBucket = kingBucket(whiteKingSquare, true);
         int blackKingBucket = kingBucket(blackKingSquare, false);
 
-        short[] whiteWeights = NETWORK.inputWeights()[whiteKingBucket];
-        short[] blackWeights = NETWORK.inputWeights()[blackKingBucket];
+        short[] whiteWeights = NETWORK.l0Weights()[whiteKingBucket];
+        short[] blackWeights = NETWORK.l0Weights()[blackKingBucket];
 
         // Determine which features need to be updated based on the move type (standard, capture, or castle).
         AccumulatorUpdate update = switch (moveType(board, move)) {
@@ -324,7 +419,7 @@ public class NNUE {
     // axis, then we need to fully refresh the accumulator.
     private boolean mirrorChanged(Board board, Move move, Piece piece) {
 
-        if (!NETWORK.horizontalMirror() || piece != Piece.KING) {
+        if (piece != Piece.KING) {
             return false;
         }
         int prevKingSquare = move.from();
@@ -358,7 +453,7 @@ public class NNUE {
     // be flipped across the central axis.
     private boolean shouldMirror(int kingSquare) {
 
-        return NETWORK.horizontalMirror() && File.of(kingSquare) > 3;
+        return File.of(kingSquare) > 3;
 
     }
 
@@ -381,7 +476,7 @@ public class NNUE {
     private int kingBucket(int kingSquare, boolean white) {
 
         kingSquare = white ? kingSquare : Square.flipRank(kingSquare);
-        return NETWORK.inputBuckets()[kingSquare];
+        return Network.INPUT_BUCKETS[kingSquare];
 
     }
 
@@ -403,7 +498,7 @@ public class NNUE {
         this.current = 0;
         this.accumulatorStack = new Accumulator[STACK_SIZE];
         for (int i = 0; i < STACK_SIZE; i++) {
-            this.accumulatorStack[i] = new Accumulator(NETWORK.hiddenSize());
+            this.accumulatorStack[i] = new Accumulator();
         }
         this.bucketCache = new InputBucketCache(NETWORK.inputBucketCount());
 

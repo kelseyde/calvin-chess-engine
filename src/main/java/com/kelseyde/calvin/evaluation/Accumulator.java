@@ -14,25 +14,23 @@ import jdk.incubator.vector.VectorSpecies;
  */
 public class Accumulator {
 
-    private static final int HIDDEN_SIZE = NNUE.NETWORK.hiddenSize();
-    private static final short[] BIASES = NNUE.NETWORK.inputBiases();
     private static final VectorSpecies<Short> SPECIES = ShortVector.SPECIES_PREFERRED;
-    private static final int LOOP_LENGTH = SPECIES.loopBound(HIDDEN_SIZE);
+    private static final int LOOP_LENGTH = SPECIES.loopBound(Network.L1_SIZE);
 
     public short[] whiteFeatures;
     public short[] blackFeatures;
     public final boolean[] mirrored;
 
-    public Accumulator(int featureCount) {
-        this.whiteFeatures = new short[featureCount];
-        this.blackFeatures = new short[featureCount];
+    public Accumulator() {
+        this.whiteFeatures = new short[Network.L1_SIZE];
+        this.blackFeatures = new short[Network.L1_SIZE];
         this.mirrored = new boolean[2];
     }
 
     public void add(short[] weights, Feature feature, boolean whitePerspective) {
         // Add a single feature to the accumulator.
         boolean mirror = mirrored[Colour.index(whitePerspective)];
-        int offset = feature.index(whitePerspective, mirror) * HIDDEN_SIZE;
+        int offset = feature.index(whitePerspective, mirror) * Network.L1_SIZE;
         short[] features = whitePerspective ? whiteFeatures : blackFeatures;
 
         for (int i = 0; i < LOOP_LENGTH; i += SPECIES.length()) {
@@ -47,7 +45,7 @@ public class Accumulator {
     public void sub(short[] weights, Feature feature, boolean whitePerspective) {
         // Subtract a single feature from the accumulator.
         boolean mirror = mirrored[Colour.index(whitePerspective)];
-        int offset = feature.index(whitePerspective, mirror) * HIDDEN_SIZE;
+        int offset = feature.index(whitePerspective, mirror) * Network.L1_SIZE;
         short[] features = whitePerspective ? whiteFeatures : blackFeatures;
 
         for (int i = 0; i < LOOP_LENGTH; i += SPECIES.length()) {
@@ -62,10 +60,10 @@ public class Accumulator {
     public void addAddAddAdd(short[] weights, Feature feat1, Feature feat2, Feature feat3, Feature feat4, boolean whitePerspective) {
         // Add a quartet of features to the accumulator.
         boolean mirror = mirrored[Colour.index(whitePerspective)];
-        int offset1 = feat1.index(whitePerspective, mirror) * HIDDEN_SIZE;
-        int offset2 = feat2.index(whitePerspective, mirror) * HIDDEN_SIZE;
-        int offset3 = feat3.index(whitePerspective, mirror) * HIDDEN_SIZE;
-        int offset4 = feat4.index(whitePerspective, mirror) * HIDDEN_SIZE;
+        int offset1 = feat1.index(whitePerspective, mirror) * Network.L1_SIZE;
+        int offset2 = feat2.index(whitePerspective, mirror) * Network.L1_SIZE;
+        int offset3 = feat3.index(whitePerspective, mirror) * Network.L1_SIZE;
+        int offset4 = feat4.index(whitePerspective, mirror) * Network.L1_SIZE;
         short[] features = whitePerspective ? whiteFeatures : blackFeatures;
 
         for (int i = 0; i < LOOP_LENGTH; i += SPECIES.length()) {
@@ -83,10 +81,10 @@ public class Accumulator {
     public void subSubSubSub(short[] weights, Feature feat1, Feature feat2, Feature feat3, Feature feat4, boolean whitePerspective) {
         // Subtract a quartet of features from the accumulator.
         boolean mirror = mirrored[Colour.index(whitePerspective)];
-        int offset1 = feat1.index(whitePerspective, mirror) * HIDDEN_SIZE;
-        int offset2 = feat2.index(whitePerspective, mirror) * HIDDEN_SIZE;
-        int offset3 = feat3.index(whitePerspective, mirror) * HIDDEN_SIZE;
-        int offset4 = feat4.index(whitePerspective, mirror) * HIDDEN_SIZE;
+        int offset1 = feat1.index(whitePerspective, mirror) * Network.L1_SIZE;
+        int offset2 = feat2.index(whitePerspective, mirror) * Network.L1_SIZE;
+        int offset3 = feat3.index(whitePerspective, mirror) * Network.L1_SIZE;
+        int offset4 = feat4.index(whitePerspective, mirror) * Network.L1_SIZE;
         short[] features = whitePerspective ? whiteFeatures : blackFeatures;
 
         for (int i = 0; i < LOOP_LENGTH; i += SPECIES.length()) {
@@ -118,8 +116,8 @@ public class Accumulator {
         boolean whiteMirror = mirrored[Colour.WHITE];
         boolean blackMirror = mirrored[Colour.BLACK];
 
-        int wOffset = add1.index(true, whiteMirror) * HIDDEN_SIZE;
-        int bOffset = add1.index(false, blackMirror) * HIDDEN_SIZE;
+        int wOffset = add1.index(true, whiteMirror) * Network.L1_SIZE;
+        int bOffset = add1.index(false, blackMirror) * Network.L1_SIZE;
 
         for (int i = 0; i < LOOP_LENGTH; i += SPECIES.length()) {
 
@@ -142,10 +140,10 @@ public class Accumulator {
         boolean whiteMirror = mirrored[Colour.WHITE];
         boolean blackMirror = mirrored[Colour.BLACK];
 
-        int wOffset1 = add1.index(true, whiteMirror) * HIDDEN_SIZE;
-        int bOffset1 = add1.index(false, blackMirror) * HIDDEN_SIZE;
-        int wOffset2 = sub1.index(true, whiteMirror) * HIDDEN_SIZE;
-        int bOffset2 = sub1.index(false, blackMirror) * HIDDEN_SIZE;
+        int wOffset1 = add1.index(true, whiteMirror) * Network.L1_SIZE;
+        int bOffset1 = add1.index(false, blackMirror) * Network.L1_SIZE;
+        int wOffset2 = sub1.index(true, whiteMirror) * Network.L1_SIZE;
+        int bOffset2 = sub1.index(false, blackMirror) * Network.L1_SIZE;
 
         for (int i = 0; i < LOOP_LENGTH; i += SPECIES.length()) {
 
@@ -171,12 +169,12 @@ public class Accumulator {
         boolean whiteMirror = mirrored[Colour.WHITE];
         boolean blackMirror = mirrored[Colour.BLACK];
 
-        int wOffset1 = add1.index(true, whiteMirror) * HIDDEN_SIZE;
-        int bOffset1 = add1.index(false, blackMirror) * HIDDEN_SIZE;
-        int wOffset2 = sub1.index(true, whiteMirror) * HIDDEN_SIZE;
-        int bOffset2 = sub1.index(false, blackMirror) * HIDDEN_SIZE;
-        int wOffset3 = sub2.index(true, whiteMirror) * HIDDEN_SIZE;
-        int bOffset3 = sub2.index(false, blackMirror) * HIDDEN_SIZE;
+        int wOffset1 = add1.index(true, whiteMirror) * Network.L1_SIZE;
+        int bOffset1 = add1.index(false, blackMirror) * Network.L1_SIZE;
+        int wOffset2 = sub1.index(true, whiteMirror) * Network.L1_SIZE;
+        int bOffset2 = sub1.index(false, blackMirror) * Network.L1_SIZE;
+        int wOffset3 = sub2.index(true, whiteMirror) * Network.L1_SIZE;
+        int bOffset3 = sub2.index(false, blackMirror) * Network.L1_SIZE;
 
         for (int i = 0; i < LOOP_LENGTH; i += SPECIES.length()) {
 
@@ -205,14 +203,14 @@ public class Accumulator {
         boolean whiteMirror = mirrored[Colour.WHITE];
         boolean blackMirror = mirrored[Colour.BLACK];
 
-        int wOffset1 = add1.index(true, whiteMirror) * HIDDEN_SIZE;
-        int bOffset1 = add1.index(false, blackMirror) * HIDDEN_SIZE;
-        int wOffset2 = add2.index(true, whiteMirror) * HIDDEN_SIZE;
-        int bOffset2 = add2.index(false, blackMirror) * HIDDEN_SIZE;
-        int wOffset3 = sub1.index(true, whiteMirror) * HIDDEN_SIZE;
-        int bOffset3 = sub1.index(false, blackMirror) * HIDDEN_SIZE;
-        int wOffset4 = sub2.index(true, whiteMirror) * HIDDEN_SIZE;
-        int bOffset4 = sub2.index(false, blackMirror) * HIDDEN_SIZE;
+        int wOffset1 = add1.index(true, whiteMirror) * Network.L1_SIZE;
+        int bOffset1 = add1.index(false, blackMirror) * Network.L1_SIZE;
+        int wOffset2 = add2.index(true, whiteMirror) * Network.L1_SIZE;
+        int bOffset2 = add2.index(false, blackMirror) * Network.L1_SIZE;
+        int wOffset3 = sub1.index(true, whiteMirror) * Network.L1_SIZE;
+        int bOffset3 = sub1.index(false, blackMirror) * Network.L1_SIZE;
+        int wOffset4 = sub2.index(true, whiteMirror) * Network.L1_SIZE;
+        int bOffset4 = sub2.index(false, blackMirror) * Network.L1_SIZE;
 
         for (int i = 0; i < LOOP_LENGTH; i += SPECIES.length()) {
 

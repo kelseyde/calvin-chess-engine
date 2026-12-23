@@ -23,7 +23,7 @@ public record Network(short[][] l0Weights,
                       int[][] l3Weights,
                       int[] l3Biases) {
 
-    public static final int INPUT_SIZE = 768;
+    public static final int L0_SIZE = 768;
     public static final int L1_SIZE = 1024;
     public static final int L2_SIZE = 16;
     public static final int L3_SIZE = 32;
@@ -76,7 +76,7 @@ public record Network(short[][] l0Weights,
 
         int inputBucketCount = (int) Arrays.stream(INPUT_BUCKETS).distinct().count();
 
-        short[][] l0Weights = new short[inputBucketCount][INPUT_SIZE * L1_SIZE];
+        short[][] l0Weights = new short[inputBucketCount][L0_SIZE * L1_SIZE];
         Arrays.stream(l0Weights).forEach(weights -> loadI16s(buffer, weights));
 
         short[] l0Biases = new short[L1_SIZE];

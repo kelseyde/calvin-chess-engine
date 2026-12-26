@@ -14,14 +14,13 @@ import com.kelseyde.calvin.evaluation.NNUE;
  * 96 identities in total. 96 * 95 gives 9120 ordered pairs, but we divide by 2 to get unordered
  * pairs, resulting in 4560 features.
  * </b>
- * This implementation is directly copied from my Rust chess engine Hobbes. Credit goes to chef, Pawnocchio and Torch 
+ * This implementation is directly copied from my Rust chess engine Hobbes. Credit goes to chef, Pawnocchio and Torch
  * author, for inventing this technique, upon whose implementation Calvin and Hobbes' are heavily based.
  */
 public class PawnPairFeature {
 
     private static final int PAWN_SQUARES = 48;
     private static final int FIRST_PAWN_SQ = 8;
-    private static final int PAWN_IDS = 2 * PAWN_SQUARES;
     public static final long[] PP_BANDS = initPawnPairBands();
 
     private static final int PP_IDX_SQ_B_SHIFT = 8;

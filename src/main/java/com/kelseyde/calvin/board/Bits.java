@@ -195,6 +195,38 @@ public class Bits {
 
     public static class Ray {
 
+        private static final long[][] BEYOND = initBeyond();
+
+        public static long beyond(int from, int blocker) {
+            return BEYOND[from][blocker];
+        }
+
+        private static long[][] initBeyond() {
+            long[][] lookup = new long[Square.COUNT][Square.COUNT];
+            for (int from = 0; from < Square.COUNT; from++) {
+                for (int blocker = 0; blocker < Square.COUNT; blocker++) {
+                    int rankDiff = Rank.of(blocker) - Rank.of(from);
+                    int fileDiff = File.of(blocker) - File.of(from);
+                    boolean isAligned = rankDiff == 0 || fileDiff == 0 || Math.abs(rankDiff) == Math.abs(fileDiff);
+                    if (from == blocker || !isAligned) {
+                        continue;
+                    }
+                    int rankStep = Integer.signum(rankDiff);
+                    int fileStep = Integer.signum(fileDiff);
+                    int rank = Rank.of(blocker) + rankStep;
+                    int file = File.of(blocker) + fileStep;
+                    while (rank >= 0 && rank < 8 && file >= 0 && file < 8) {
+                        int sq = Square.of(rank, file);
+                        long bb = Bits.of(sq);
+                        lookup[from][blocker] |= bb;
+                        rank += rankStep;
+                        file += fileStep;
+                    }
+                }
+            }
+            return lookup;
+        }
+
         /**
          * Calculates the ray (bitboard) between two squares on the chessboard.
          */

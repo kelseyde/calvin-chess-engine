@@ -47,7 +47,7 @@ public class ThreatFeature {
 
     private static int[][][] initPairBase() {
         int[][][] table = new int[Piece.COLOURED_COUNT][Piece.COLOURED_COUNT][2];
-        int blockBase = 0;
+        int block = 0;
         for (int colouredAttacker = 0; colouredAttacker < Piece.COLOURED_COUNT; colouredAttacker++) {
             Piece piece = Piece.fromColouredIndex(colouredAttacker);
             int targetCount = PIECE_TARGET_COUNT[piece.index()];
@@ -66,14 +66,14 @@ public class ThreatFeature {
                 int target = PIECE_TARGET_MAP[piece.index()][victimType];
                 boolean white = Piece.isColouredPieceWhite(colouredVictim);
                 int colourBase = white ? 0 : targetCount / 2;
-                int base = blockBase + (colourBase + target) * attacksCount;
+                int base = block + (colourBase + target) * attacksCount;
                 boolean excluded = target == EXCLUDED_VALUE;
                 boolean forwardExcluded = excluded || piece.index() == victimType;
 
                 table[colouredAttacker][colouredVictim][0] = excluded ? EXCLUDED_VALUE : base;
                 table[colouredAttacker][colouredVictim][1] = forwardExcluded ? EXCLUDED_VALUE : base;
             }
-            blockBase += targetCount * attacksCount;
+            block += targetCount * attacksCount;
         }
         return table;
     }
@@ -105,7 +105,7 @@ public class ThreatFeature {
                         ? Attacks.attacks(from, piece, Square.NONE, Piece.isColouredPieceWhite(attacker))
                         : Square.NONE;
                 for (int to = 0; to < Square.COUNT; to++) {
-                    long squaresBelow = Bits.of(to) - 1;
+                    long squaresBelow = Bits.belowSquare(to);
                     table[attacker][from][to] = Bits.count(attacks & squaresBelow);
                 }
             }

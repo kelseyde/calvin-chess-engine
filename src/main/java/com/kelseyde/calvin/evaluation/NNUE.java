@@ -5,6 +5,7 @@ import com.kelseyde.calvin.board.Bits.File;
 import com.kelseyde.calvin.board.Bits.Square;
 import com.kelseyde.calvin.evaluation.accumulator.CombinedAccumulator;
 import com.kelseyde.calvin.evaluation.accumulator.PieceSquareAccumulator;
+import com.kelseyde.calvin.evaluation.accumulator.ThreatAccumulator;
 import com.kelseyde.calvin.evaluation.InputBucketCache.BucketCacheEntry;
 import com.kelseyde.calvin.evaluation.feature.PieceSquareFeature;
 import com.kelseyde.calvin.search.Search;
@@ -81,11 +82,9 @@ public class NNUE {
 
         boolean white = board.isWhite();
         CombinedAccumulator acc = accumulatorStack[current];
-        acc.threat.refresh(board, true);
-        acc.threat.refresh(board, false);
 
-        short[] ourPsqFeatures = white ? acc.psq.whiteFeatures : acc.psq.blackFeatures;
-        short[] theirPsqFeatures = white ? acc.psq.blackFeatures : acc.psq.whiteFeatures;
+        short[] ourPsqFeatures = acc.psq.getFeatures(white);
+        short[] theirPsqFeatures = acc.psq.getFeatures(!white);
         short[] ourThreatFeatures = acc.threat.getFeatures(white);
         short[] theirThreatFeatures = acc.threat.getFeatures(!white);
 
@@ -215,15 +214,17 @@ public class NNUE {
     }
 
     private void applyLazyUpdates() {
-        applyLazyUpdates(true);
-        applyLazyUpdates(false);
+        applyLazyPsqUpdates(true);
+        applyLazyPsqUpdates(false);
+        applyLazyThreatUpdates(true);
+        applyLazyThreatUpdates(false);
     }
 
     // Apply any pending lazy updates to the current accumulator. For each perspective, scan
     // backwards to find the nearest computed accumulator, and move forward applying all updates
     // one by one. If at any point we encounter an accumulator that requires a refresh - due to
     // bucket or mirror change - we bail out and perform a full refresh instead.
-    private void applyLazyUpdates(boolean whitePerspective) {
+    private void applyLazyPsqUpdates(boolean whitePerspective) {
         int colourIndex = Colour.index(whitePerspective);
         PieceSquareAccumulator acc = accumulatorStack[current].psq;
 
@@ -235,9 +236,9 @@ public class NNUE {
             return;
         }
 
-        int kingSq = board.kingSquare(whitePerspective);
-        boolean mirror = shouldMirror(kingSq);
-        short[] weights = NETWORK.l0PsqWeights()[kingBucket(kingSq, whitePerspective)];
+        int kingSquare = board.kingSquare(whitePerspective);
+        boolean mirror = shouldMirror(kingSquare);
+        short[] weights = NETWORK.l0PsqWeights()[kingBucket(kingSquare, whitePerspective)];
 
         int index = current;
         while (!accumulatorStack[index].psq.computed[colourIndex]) {
@@ -249,12 +250,40 @@ public class NNUE {
         }
     }
 
+    private void applyLazyThreatUpdates(boolean whitePerspective) {
+        int colourIndex = Colour.index(whitePerspective);
+        ThreatAccumulator acc = accumulatorStack[current].threat;
+
+        if (acc.computed[colourIndex]) {
+            return;
+        }
+        if (acc.needsRefresh[colourIndex]) {
+            acc.refresh(board, whitePerspective);
+            return;
+        }
+
+        int kingSquare = board.kingSquare(whitePerspective);
+
+        int index = current;
+        while (!accumulatorStack[index].threat.computed[colourIndex]) {
+            index--;
+        }
+        while (index < current) {
+            accumulatorStack[index + 1].threat.apply(accumulatorStack[index].threat, kingSquare, whitePerspective);
+            index++;
+        }
+    }
+
     // Fully refreshes the accumulator for both perspectives based on the current board state.
     private void fullRefresh(Board board) {
 
-        PieceSquareAccumulator acc = accumulatorStack[current].psq;
-        fullRefresh(board, acc, true);
-        fullRefresh(board, acc, false);
+        PieceSquareAccumulator psqAcc = accumulatorStack[current].psq;
+        fullRefresh(board, psqAcc, true);
+        fullRefresh(board, psqAcc, false);
+
+        ThreatAccumulator threatAcc = accumulatorStack[current].threat;
+        threatAcc.refresh(board, true);
+        threatAcc.refresh(board, false);
 
     }
 
@@ -341,26 +370,39 @@ public class NNUE {
     // a full refresh of the accumulator is required.
     public void update(Board board, Move move) {
 
-        PieceSquareAccumulator prev = accumulatorStack[current].psq;
-        PieceSquareAccumulator curr = accumulatorStack[++current].psq;
+        CombinedAccumulator prevAcc = accumulatorStack[current];
+        CombinedAccumulator currAcc = accumulatorStack[++current];
+        PieceSquareAccumulator prevPsq = prevAcc.psq;
+        PieceSquareAccumulator currPsq = currAcc.psq;
+        ThreatAccumulator prevThreat = prevAcc.threat;
+        ThreatAccumulator currThreat = currAcc.threat;
 
         boolean white = board.isWhite();
         Piece piece = board.pieceAt(move.from());
 
-        curr.computed[Colour.WHITE] = false;
-        curr.computed[Colour.BLACK] = false;
+        currPsq.computed[Colour.WHITE] = false;
+        currPsq.computed[Colour.BLACK] = false;
+        currThreat.computed[Colour.WHITE] = false;
+        currThreat.computed[Colour.BLACK] = false;
 
         // If the previous accumulator still requires a refresh, so does this one.
-        curr.needsRefresh[Colour.WHITE] = prev.needsRefresh[Colour.WHITE];
-        curr.needsRefresh[Colour.BLACK] = prev.needsRefresh[Colour.BLACK];
+        currPsq.needsRefresh[Colour.WHITE] = prevPsq.needsRefresh[Colour.WHITE];
+        currPsq.needsRefresh[Colour.BLACK] = prevPsq.needsRefresh[Colour.BLACK];
+        currThreat.needsRefresh[Colour.WHITE] = prevThreat.needsRefresh[Colour.WHITE];
+        currThreat.needsRefresh[Colour.BLACK] = prevThreat.needsRefresh[Colour.BLACK];
 
         // We must do a full accumulator refresh if either a) the network is horizontally mirrored, and the king has just
         // crossed the central axis, or b) the network has input buckets, and the king has just moved to a different bucket.
-        if (mirrorChanged(board, move, piece) || bucketChanged(board, move, piece, white)) {
-            curr.needsRefresh[Colour.index(white)] = true;
+        boolean mirrorChanged = mirrorChanged(board, move, piece);
+        if (mirrorChanged || bucketChanged(board, move, piece, white)) {
+            currPsq.needsRefresh[Colour.index(white)] = true;
+        }
+        if (mirrorChanged) {
+            currThreat.needsRefresh[Colour.index(white)] = true;
         }
 
-        curr.update.clear();
+        currPsq.update.clear();
+        currThreat.clearUpdates();
 
     }
 
@@ -464,6 +506,7 @@ public class NNUE {
             this.accumulatorStack[i] = new CombinedAccumulator();
         }
         Arrays.fill(this.accumulatorStack[0].psq.needsRefresh, true);
+        Arrays.fill(this.accumulatorStack[0].threat.needsRefresh, true);
         this.bucketCache = new InputBucketCache(NETWORK.inputBucketCount());
 
     }

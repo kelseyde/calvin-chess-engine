@@ -19,8 +19,7 @@ public class PieceSquareAccumulator {
     private static final VectorSpecies<Short> SPECIES = ShortVector.SPECIES_PREFERRED;
     private static final int LOOP_LENGTH = SPECIES.loopBound(Network.L1_SIZE);
 
-    public short[] whiteFeatures;
-    public short[] blackFeatures;
+    public short[][] features;
 
     // The update to apply to this accumulator
     public final AccumulatorUpdate update;
@@ -31,15 +30,14 @@ public class PieceSquareAccumulator {
     public final boolean[] needsRefresh;
 
     public PieceSquareAccumulator() {
-        this.whiteFeatures = new short[Network.L1_SIZE];
-        this.blackFeatures = new short[Network.L1_SIZE];
+        this.features = new short[2][Network.L1_SIZE];
         this.update = new AccumulatorUpdate();
         this.computed = new boolean[2];
         this.needsRefresh = new boolean[2];
     }
 
     public short[] getFeatures(boolean whitePerspective) {
-        return whitePerspective ? whiteFeatures : blackFeatures;
+        return features[Colour.index(whitePerspective)];
     }
 
     public void add(short[] weights, PieceSquareFeature feature, boolean whitePerspective, boolean mirror) {
@@ -70,8 +68,13 @@ public class PieceSquareAccumulator {
         }
     }
 
-    public void addAddAddAdd(short[] weights, PieceSquareFeature feat1, PieceSquareFeature feat2, PieceSquareFeature feat3, PieceSquareFeature feat4,
-                             boolean whitePerspective, boolean mirror) {
+    public void addAddAddAdd(short[] weights,
+                             PieceSquareFeature feat1,
+                             PieceSquareFeature feat2,
+                             PieceSquareFeature feat3,
+                             PieceSquareFeature feat4,
+                             boolean whitePerspective,
+                             boolean mirror) {
         // Add a quartet of features to the accumulator.
         int offset1 = feat1.index(whitePerspective, mirror) * Network.L1_SIZE;
         int offset2 = feat2.index(whitePerspective, mirror) * Network.L1_SIZE;
@@ -91,8 +94,13 @@ public class PieceSquareAccumulator {
         }
     }
 
-    public void subSubSubSub(short[] weights, PieceSquareFeature feat1, PieceSquareFeature feat2, PieceSquareFeature feat3, PieceSquareFeature feat4,
-                             boolean whitePerspective, boolean mirror) {
+    public void subSubSubSub(short[] weights,
+                             PieceSquareFeature feat1,
+                             PieceSquareFeature feat2,
+                             PieceSquareFeature feat3,
+                             PieceSquareFeature feat4,
+                             boolean whitePerspective,
+                             boolean mirror) {
         // Subtract a quartet of features from the accumulator.
         int offset1 = feat1.index(whitePerspective, mirror) * Network.L1_SIZE;
         int offset2 = feat2.index(whitePerspective, mirror) * Network.L1_SIZE;
@@ -175,12 +183,9 @@ public class PieceSquareAccumulator {
         }
     }
 
-    public void copyFrom(short[] features, boolean whitePerspective) {
-        if (whitePerspective) {
-            vectorCopy(features, whiteFeatures, features.length);
-        } else {
-            vectorCopy(features, blackFeatures, features.length);
-        }
+    public void copyFrom(short[] prevFeatures, boolean whitePerspective) {
+        short[] currFeatures = getFeatures(whitePerspective);
+        vectorCopy(prevFeatures, currFeatures, prevFeatures.length);
     }
 
     public static void vectorCopy(short[] src, short[] dest, int length) {

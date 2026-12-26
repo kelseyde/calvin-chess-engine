@@ -1,6 +1,7 @@
 package com.kelseyde.calvin.evaluation.accumulator;
 
 import com.kelseyde.calvin.board.Bits;
+import com.kelseyde.calvin.board.Bits.Ray;
 import com.kelseyde.calvin.board.Board;
 import com.kelseyde.calvin.board.Colour;
 import com.kelseyde.calvin.board.Piece;
@@ -33,8 +34,17 @@ public class ThreatAccumulator {
     private final short[][] features;
     public int[] threatUpdates;
     public int[] pawnPairUpdates;
-    public boolean[] needsRefresh;
-    public boolean[] computed;
+    public int threatCount;
+    public int pawnPairCount;
+
+    // Whether the update has already been applied to this accumulator
+    public final boolean[] computed;
+    // Whether the update contains a king move that changes bucket/crosses the central axis,
+    // meaning a full refresh is required.
+    public final boolean[] needsRefresh;
+
+    private final int[] adds = new int[MAX_FEATURES];
+    private final int[] subs = new int[MAX_FEATURES];
 
     public ThreatAccumulator() {
         this.features = new short[2][Network.L1_SIZE];
@@ -50,11 +60,197 @@ public class ThreatAccumulator {
 
     public void refresh(Board board, boolean white) {
         int[] adds = new int[MAX_ACTIVE_INDICES];
+
         int count = 0;
         count = collectThreatIndices(board, white, adds, count);
         count = collectPawnPairIndices(board, white, adds, count);
         accumulate(null, getFeatures(white), adds, count, new int[0], 0);
-        this.computed[Colour.index(white)] = true;
+
+        int colourIndex = Colour.index(white);
+        this.computed[colourIndex] = true;
+        this.needsRefresh[colourIndex] = false;
+    }
+
+    public void apply(ThreatAccumulator parent, int kingSquare, boolean whitePerspective) {
+        int addCount = 0;
+        int subCount = 0;
+
+        for (int i = 0; i < threatCount; i++) {
+            int feature = threatUpdates[i];
+            int index = ThreatFeature.getIndex(feature, whitePerspective, kingSquare);
+            if (index == ThreatFeature.EXCLUDED_VALUE) {
+                continue;
+            }
+            boolean add = ThreatFeature.isAdd(feature);
+            if (add) {
+                adds[addCount++] = index;
+            } else {
+                subs[subCount++] = index;
+            }
+        }
+
+        for (int i = 0; i < pawnPairCount; i++) {
+            int feature = pawnPairUpdates[i];
+            int index = PawnPairFeature.getIndex(feature, whitePerspective, kingSquare);
+            boolean add = PawnPairFeature.isAdd(feature);
+            if (add) {
+                adds[addCount++] = index;
+            } else {
+                subs[subCount++] = index;
+            }
+        }
+
+        short[] prevFeatures = parent.getFeatures(whitePerspective);
+        short[] currFeatures = getFeatures(whitePerspective);
+        accumulate(prevFeatures, currFeatures, adds, addCount, subs, subCount);
+        this.computed[Colour.index(whitePerspective)] = true;
+    }
+
+    public void clearUpdates() {
+        this.threatCount = 0;
+        this.pawnPairCount = 0;
+    }
+
+    public void pushPieceCreate(Board board, Piece piece, boolean white, int sq) {
+        long occ = board.getOccupied();
+        pushPiece(board, occ, piece, white, sq, true);
+        if (piece == Piece.PAWN) {
+            long otherPawns = board.getPawns() & ~Bits.of(sq);
+            pushPawnPairs(board, white, sq, otherPawns, true);
+        }
+    }
+
+    public void pushPieceDestroy(Board board, Piece piece, boolean white, int sq) {
+        long occ = board.getOccupied();
+        pushPiece(board, occ, piece, white, sq, false);
+        if (piece == Piece.PAWN) {
+            long otherPawns = board.getPawns() & ~Bits.of(sq);
+            pushPawnPairs(board, white, sq, otherPawns, false);
+        }
+    }
+
+    public void pushPieceTeleport(Board board, Piece piece, boolean white, int from, int to) {
+        long occ = board.getOccupied() & ~Bits.of(to);
+        pushPiece(board, occ, piece, white, from, false);
+        pushPiece(board, occ, piece, white, to, true);
+        if (piece == Piece.PAWN) {
+            long otherPawns = board.getPawns() & ~Bits.of(to);
+            pushPawnPairs(board, white, from, otherPawns, false);
+            pushPawnPairs(board, white, to, otherPawns, true);
+        }
+    }
+
+    public void pushPieceTransform(Board board,
+                                   Piece oldPiece,
+                                   boolean oldWhite,
+                                   Piece newPiece,
+                                   boolean newWhite,
+                                   int sq) {
+        long occ = board.getOccupied();
+        pushThreatsFrom(board, occ, oldPiece, oldWhite, sq, false);
+        pushThreatsFrom(board, occ, newPiece, newWhite, sq, true);
+
+        long attackers = attackingSliders(board, sq, occ) | attackingLeapers(board, sq);
+        while (attackers != 0) {
+            int from = Bits.next(attackers);
+            Piece attacker = board.pieceAt(from);
+            boolean whiteAttacker = board.isWhite(from);
+            pushThreat(attacker, whiteAttacker, from, oldPiece, oldWhite, sq, false);
+            pushThreat(attacker, whiteAttacker, from, newPiece, newWhite, sq, true);
+            attackers = Bits.pop(attackers);
+        }
+
+        long otherPawns = board.getPawns() & ~Bits.of(sq);
+        if (oldPiece == Piece.PAWN) {
+            pushPawnPairs(board, oldWhite, sq, otherPawns, false);
+        }
+        if (newPiece == Piece.PAWN) {
+            pushPawnPairs(board, newWhite, sq, otherPawns, true);
+        }
+    }
+
+    private void pushPiece(Board board, long occ, Piece piece, boolean white, int sq, boolean add) {
+        pushThreatsFrom(board, occ, piece, white, sq, add);
+
+        long sliders = attackingSliders(board, sq, occ) & occ;
+        while (sliders != 0) {
+            int from = Bits.next(sliders);
+            Piece slider = board.pieceAt(from);
+            boolean whiteSlider = board.isWhite(from);
+            long rayBeyond = Ray.beyond(from, sq);
+            long queenAttacks = Attacks.queenAttacks(sq, occ);
+            long revealed = rayBeyond & occ & queenAttacks;
+            if (revealed != 0) {
+                int to = Bits.next(revealed);
+                pushThreat(slider, whiteSlider, from, board.pieceAt(to), board.isWhite(to), to, !add);
+            }
+            pushThreat(slider, whiteSlider, from, piece, white, sq, add);
+            sliders = Bits.pop(sliders);
+        }
+
+        long leapers = attackingLeapers(board, sq) & occ;
+        while (leapers != 0) {
+            int from = Bits.next(leapers);
+            pushThreat(board.pieceAt(from), board.isWhite(from), from, piece, white, sq, add);
+            leapers = Bits.pop(leapers);
+        }
+    }
+
+    private void pushThreatsFrom(Board board, long occ, Piece piece, boolean white, int sq, boolean add) {
+        long victims = Attacks.attacks(sq, piece, occ, white) & occ;
+        while (victims != 0) {
+            int to = Bits.next(victims);
+            pushThreat(piece, white, sq, board.pieceAt(to), board.isWhite(to), to, add);
+            victims = Bits.pop(victims);
+        }
+    }
+
+    private void pushPawnPairs(Board board, boolean white, int sq, long otherPawns, boolean add) {
+        long partners = otherPawns & PawnPairFeature.PP_BANDS[sq];
+        while (partners != 0) {
+            int partner = Bits.next(partners);
+            boolean whitePartner = board.isWhite(partner);
+            int feature = PawnPairFeature.create(sq, white, partner, whitePartner, add);
+            pawnPairUpdates[pawnPairCount++] = feature;
+            partners = Bits.pop(partners);
+        }
+    }
+
+    private void pushThreat(Piece attacker,
+                            boolean whiteAttacker,
+                            int from,
+                            Piece victim,
+                            boolean whiteVictim,
+                            int to,
+                            boolean add) {
+        // Threats from/to the king are always excluded
+        if (attacker == Piece.KING || victim == Piece.KING) {
+            return;
+        }
+        int feature = ThreatFeature.create(attacker, whiteAttacker, from, victim, whiteVictim, to, add);
+        threatUpdates[threatCount++] = feature;
+    }
+
+    private static long attackingSliders(Board board, int sq, long occ) {
+        long bishops = board.getBishops();
+        long rooks = board.getRooks();
+        long queens = board.getQueens();
+        long diagAttacks = Attacks.bishopAttacks(sq, occ);
+        long orthAttacks = Attacks.rookAttacks(sq, occ);
+        return (diagAttacks & (bishops | queens)) | (orthAttacks & (rooks | queens));
+    }
+
+    private static long attackingLeapers(Board board, int sq) {
+        long square = Bits.of(sq);
+        long whitePawns = board.getPawns(true);
+        long blackPawns = board.getPawns(false);
+        long knights = board.getKnights();
+        long blackPawnAttacks = Attacks.pawnAttacks(square, false);
+        long whitePawnAttacks = Attacks.pawnAttacks(square, true);
+        long knightAttacks = Attacks.knightAttacks(sq);
+        return (blackPawnAttacks & whitePawns)
+                | (whitePawnAttacks & blackPawns)
+                | (knightAttacks & knights);
     }
 
     private static int collectThreatIndices(Board board, boolean whitePerspective, int[] output, int count) {
@@ -138,14 +334,14 @@ public class ThreatAccumulator {
         }
 
         byte[] weights = NNUE.NETWORK.l0ThreatWeights();
-        int added = 0, subtracted = 0;
+        int added = 0, subbed = 0;
 
-        while (added + 1 < addCount && subtracted + 1 < subCount) {
-            addAddSubSub(input, output, weights, adds[added++], adds[added++], subs[subtracted++], subs[subtracted++]);
+        while (added + 1 < addCount && subbed + 1 < subCount) {
+            addAddSubSub(input, output, weights, adds[added++], adds[added++], subs[subbed++], subs[subbed++]);
             input = output;
         }
-        while (added < addCount && subtracted < subCount) {
-            addSub(input, output, weights, adds[added++], subs[subtracted++]);
+        while (added < addCount && subbed < subCount) {
+            addSub(input, output, weights, adds[added++], subs[subbed++]);
             input = output;
         }
         while (added + 1 < addCount) {
@@ -156,8 +352,8 @@ public class ThreatAccumulator {
             add(input, output, weights, adds[added++]);
             input = output;
         }
-        while (subtracted < subCount) {
-            sub(input, output, weights, subs[subtracted++]);
+        while (subbed < subCount) {
+            sub(input, output, weights, subs[subbed++]);
             input = output;
         }
     }

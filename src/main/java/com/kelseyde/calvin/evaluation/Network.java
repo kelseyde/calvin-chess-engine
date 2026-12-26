@@ -29,7 +29,6 @@ public record Network(short[][] l0PsqWeights,
     public static final int L0_PAWN_PAIR_FEATURES = 4560;
     public static final int L0_THREAT_PP_COMBINED_FEATURES = L0_THREAT_FEATURES + L0_PAWN_PAIR_FEATURES;
 
-    public static final int L0_SIZE = 768;
     public static final int L1_SIZE = 1024;
     public static final int L2_SIZE = 16;
     public static final int L3_SIZE = 32;
@@ -82,7 +81,7 @@ public record Network(short[][] l0PsqWeights,
 
         int inputBucketCount = (int) Arrays.stream(INPUT_BUCKETS).distinct().count();
 
-        short[][] l0PsqWeights = new short[inputBucketCount][L0_SIZE * L1_SIZE];
+        short[][] l0PsqWeights = new short[inputBucketCount][L0_PSQ_FEATURES * L1_SIZE];
         Arrays.stream(l0PsqWeights).forEach(weights -> loadI16s(buffer, weights));
 
         byte[] l0ThreatWeights = new byte[L0_THREAT_PP_COMBINED_FEATURES * L1_SIZE];

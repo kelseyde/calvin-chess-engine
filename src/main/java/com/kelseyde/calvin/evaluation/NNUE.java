@@ -75,6 +75,8 @@ public class NNUE {
     // the evaluation based on the material and proximity to 50-move rule draw.
     public int evaluate() {
 
+        applyLazyUpdates();
+
         boolean white = board.isWhite();
         Accumulator acc = accumulatorStack[current];
 
@@ -202,25 +204,58 @@ public class NNUE {
 
     }
 
+    private void applyLazyUpdates() {
+        applyLazyUpdates(true);
+        applyLazyUpdates(false);
+    }
+
+    // Apply any pending lazy updates to the current accumulator. For each perspective, scan
+    // backwards to find the nearest computed accumulator, and move forward applying all updates
+    // one by one. If at any point we encounter an accumulator that requires a refresh - due to
+    // bucket or mirror change - we bail out and perform a full refresh instead.
+    private void applyLazyUpdates(boolean whitePerspective) {
+        int colourIndex = Colour.index(whitePerspective);
+        Accumulator acc = accumulatorStack[current];
+
+        if (acc.computed[colourIndex]) {
+            return;
+        }
+        if (acc.needsRefresh[colourIndex]) {
+            fullRefresh(board, acc, whitePerspective);
+            return;
+        }
+
+        int kingSq = board.kingSquare(whitePerspective);
+        boolean mirror = shouldMirror(kingSq);
+        short[] weights = NETWORK.l0Weights()[kingBucket(kingSq, whitePerspective)];
+
+        int index = current;
+        while (!accumulatorStack[index].computed[colourIndex]) {
+            index--;
+        }
+        while (index < current) {
+            accumulatorStack[index + 1].apply(accumulatorStack[index], weights, whitePerspective, mirror);
+            index++;
+        }
+    }
+
     // Fully refreshes the accumulator for both perspectives based on the current board state.
     private void fullRefresh(Board board) {
 
         Accumulator acc = accumulatorStack[current];
-        boolean whiteMirror = shouldMirror(board.kingSquare(true));
-        boolean blackMirror = shouldMirror(board.kingSquare(false));
-        int whiteKingBucket = kingBucket(board.kingSquare(true), true);
-        int blackKingBucket = kingBucket(board.kingSquare(false), false);
-        fullRefresh(board, acc, true, whiteMirror, whiteKingBucket);
-        fullRefresh(board, acc, false, blackMirror, blackKingBucket);
+        fullRefresh(board, acc, true);
+        fullRefresh(board, acc, false);
 
     }
 
     // Fully refreshes the accumulator for one perspective, using the features of all pieces on the board.
     // Uses the cached features for the current bucket if available; otherwise initializes the accumulator
     // with the initial bias values and updates it from scratch.
-    private void fullRefresh(Board board, Accumulator acc, boolean whitePerspective, boolean mirror, int bucket) {
+    private void fullRefresh(Board board, Accumulator acc, boolean whitePerspective) {
 
-        acc.mirrored[Colour.index(whitePerspective)] = mirror;
+        int kingSquare = board.kingSquare(whitePerspective);
+        boolean mirror = shouldMirror(kingSquare);
+        int bucket = kingBucket(kingSquare, whitePerspective);
 
         BucketCacheEntry cacheEntry = bucketCache.get(whitePerspective, mirror, bucket);
         short[] cachedFeatures = cacheEntry.features;
@@ -258,7 +293,7 @@ public class NNUE {
                 long removed = cachedPieces & ~pieces;
                 while (removed != 0) {
                     int square = Bits.next(removed);
-                    subs[subIndex++] = new PieceSquareFeature(piece, square, white);
+                    subs[subIndex++] = new Feature(piece, square, white);
                     removed = Bits.pop(removed);
                 }
 
@@ -267,21 +302,25 @@ public class NNUE {
 
         // Fuse together updates to the accumulator for efficiency.
         while (addIndex >= 4)
-            acc.addAddAddAdd(weights, adds[--addIndex], adds[--addIndex], adds[--addIndex], adds[--addIndex], whitePerspective);
+            acc.addAddAddAdd(weights, adds[--addIndex], adds[--addIndex], adds[--addIndex], adds[--addIndex], whitePerspective, mirror);
         while (addIndex > 0)
-            acc.add(weights, adds[--addIndex], whitePerspective);
+            acc.add(weights, adds[--addIndex], whitePerspective, mirror);
 
         while (subIndex >= 4)
-            acc.subSubSubSub(weights, subs[--subIndex], subs[--subIndex], subs[--subIndex], subs[--subIndex], whitePerspective);
+            acc.subSubSubSub(weights, subs[--subIndex], subs[--subIndex], subs[--subIndex], subs[--subIndex], whitePerspective, mirror);
         while (subIndex > 0)
-            acc.sub(weights, subs[--subIndex], whitePerspective);
+            acc.sub(weights, subs[--subIndex], whitePerspective, mirror);
 
 
         // Finally, update the cache entry with the new board state and accumulated features.
         cacheEntry.bitboards = Arrays.copyOf(board.getBitboards(), Piece.COUNT + 2);
         if (cacheEntry.features == null)
             cacheEntry.features = new short[Network.L1_SIZE];
-        Accumulator.vectorCopy(whitePerspective ? acc.whiteFeatures : acc.blackFeatures, cacheEntry.features, Network.L1_SIZE);
+        Accumulator.vectorCopy(acc.getFeatures(whitePerspective), cacheEntry.features, Network.L1_SIZE);
+
+        int colourIndex = Colour.index(whitePerspective);
+        acc.computed[colourIndex] = true;
+        acc.needsRefresh[colourIndex] = false;
 
     }
 
@@ -295,66 +334,46 @@ public class NNUE {
         Accumulator prev = accumulatorStack[current];
         Accumulator curr = accumulatorStack[++current];
 
-        curr.mirrored[Colour.WHITE] = prev.mirrored[Colour.WHITE];
-        curr.mirrored[Colour.BLACK] = prev.mirrored[Colour.BLACK];
-
         boolean white = board.isWhite();
         Piece piece = board.pieceAt(move.from());
 
-        int whiteKingSquare = kingSquare(board, move, piece, true);
-        int blackKingSquare = kingSquare(board, move, piece, false);
+        curr.computed[Colour.WHITE] = false;
+        curr.computed[Colour.BLACK] = false;
 
-        int whiteKingBucket = kingBucket(whiteKingSquare, true);
-        int blackKingBucket = kingBucket(blackKingSquare, false);
-
-        short[] whiteWeights = NETWORK.l0Weights()[whiteKingBucket];
-        short[] blackWeights = NETWORK.l0Weights()[blackKingBucket];
-
-        // Determine which features need to be updated based on the move type (standard, capture, or castle).
-        AccumulatorUpdate update = switch (moveType(board, move)) {
-            case STANDARD -> handleStandardMove(board, move, white);
-            case CASTLE -> handleCastleMove(move, white);
-            case CAPTURE -> handleCapture(board, move, white);
-        };
+        // If the previous accumulator still requires a refresh, so does this one.
+        curr.needsRefresh[Colour.WHITE] = prev.needsRefresh[Colour.WHITE];
+        curr.needsRefresh[Colour.BLACK] = prev.needsRefresh[Colour.BLACK];
 
         // We must do a full accumulator refresh if either a) the network is horizontally mirrored, and the king has just
         // crossed the central axis, or b) the network has input buckets, and the king has just moved to a different bucket.
-        boolean mirrorChanged = mirrorChanged(board, move, piece);
-        boolean bucketChanged = bucketChanged(board, move, piece, white);
-        boolean refreshRequired = mirrorChanged || bucketChanged;
+        if (mirrorChanged(board, move, piece) || bucketChanged(board, move, piece, white)) {
+            curr.needsRefresh[Colour.index(white)] = true;
+        }
 
-        if (refreshRequired) {
-            boolean mirror = shouldMirror(board.kingSquare(white));
-            if (mirrorChanged) {
-                mirror = !mirror;
-            }
-            int bucket = white ? whiteKingBucket : blackKingBucket;
-            curr.copyFrom(white ? prev.blackFeatures : prev.whiteFeatures, !white);
-            fullRefresh(board, curr, white, mirror, bucket);
-            curr.apply(curr, update, whiteWeights, blackWeights);
-        } else {
-            curr.apply(prev, update, whiteWeights, blackWeights);
+        curr.update.clear();
+
+        switch (moveType(board, move)) {
+            case STANDARD -> handleStandardMove(curr.update, board, move, white);
+            case CASTLE -> handleCastleMove(curr.update, move, white);
+            case CAPTURE -> handleCapture(curr.update, board, move, white);
         }
 
     }
 
     // For standard moves we simply need to remove the piece from the 'from' square and add it to the 'to' square.
-    private AccumulatorUpdate handleStandardMove(Board board, Move move, boolean white) {
+    private void handleStandardMove(AccumulatorUpdate update, Board board, Move move, boolean white) {
 
         Piece piece = board.pieceAt(move.from());
         Piece newPiece = move.isPromotion() ? move.promoPiece() : piece;
 
-        AccumulatorUpdate update = new AccumulatorUpdate();
         update.pushAdd(new PieceSquareFeature(newPiece, move.to(), white));
         update.pushSub(new PieceSquareFeature(piece, move.from(), white));
-        return update;
 
     }
 
     // For castling moves we need to move both the king and the rook, with some special handling for Chess960.
-    private AccumulatorUpdate handleCastleMove(Move move, boolean white) {
+    private void handleCastleMove(AccumulatorUpdate update, Move move, boolean white) {
 
-        AccumulatorUpdate update = new AccumulatorUpdate();
         boolean kingside = Castling.isKingside(move.from(), move.to());
 
         // In Chess960, castling is encoded as 'king captures rook'.
@@ -363,23 +382,20 @@ public class NNUE {
         int rookFrom = UCI.Options.chess960 ? move.to() : Castling.rookFrom(kingside, white);
         int rookTo = Castling.rookTo(kingside, white);
 
-        update.pushSub(new PieceSquareFeature(Piece.KING, kingFrom, white));
-        update.pushSub(new PieceSquareFeature(Piece.ROOK, rookFrom, white));
-        update.pushAdd(new PieceSquareFeature(Piece.KING, kingTo, white));
-        update.pushAdd(new PieceSquareFeature(Piece.ROOK, rookTo, white));
-
-        return update;
+        update.pushSub(new Feature(Piece.KING, kingFrom, white));
+        update.pushSub(new Feature(Piece.ROOK, rookFrom, white));
+        update.pushAdd(new Feature(Piece.KING, kingTo, white));
+        update.pushAdd(new Feature(Piece.ROOK, rookTo, white));
 
     }
 
     // For captures, we need to remove the captured piece as well as updating the capturing piece.
-    private AccumulatorUpdate handleCapture(Board board, Move move, boolean white) {
+    private void handleCapture(AccumulatorUpdate update, Board board, Move move, boolean white) {
 
         Piece piece = board.pieceAt(move.from());
         Piece newPiece = move.isPromotion() ? move.promoPiece() : piece;
         Piece captured = move.isEnPassant() ? Piece.PAWN : board.pieceAt(move.to());
 
-        AccumulatorUpdate update = new AccumulatorUpdate();
         int captureSquare = move.to();
         if (move.isEnPassant()) {
             captureSquare = white ? move.to() - 8 : move.to() + 8;
@@ -387,7 +403,6 @@ public class NNUE {
         update.pushSub(new PieceSquareFeature(piece, move.from(), white));
         update.pushAdd(new PieceSquareFeature(newPiece, move.to(), white));
         update.pushSub(new PieceSquareFeature(captured, captureSquare, !white));
-        return update;
 
     }
 
@@ -474,21 +489,6 @@ public class NNUE {
 
     }
 
-    // Get the king square after a given move is played. If the king square to retrieve is for the opposite side,
-    // or if the move played is not a king move, we simply return the current position of the king. If the move
-    // is a castling move, we return the castling destination square, which is handled d differently in Chess960.
-    private int kingSquare(Board board, Move move, Piece piece, boolean white) {
-        if (white != board.isWhite() || piece != Piece.KING) {
-            return board.kingSquare(white);
-        }
-        if (move.isCastling()) {
-            boolean kingside = Castling.isKingside(move.from(), move.to());
-            return UCI.Options.chess960 ? Castling.kingTo(kingside, white) : move.to();
-        } else {
-            return move.to();
-        }
-    }
-
     // Get the input bucket for the current king square.
     private int kingBucket(int kingSquare, boolean white) {
 
@@ -517,6 +517,7 @@ public class NNUE {
         for (int i = 0; i < STACK_SIZE; i++) {
             this.accumulatorStack[i] = new Accumulator();
         }
+        Arrays.fill(this.accumulatorStack[0].needsRefresh, true);
         this.bucketCache = new InputBucketCache(NETWORK.inputBucketCount());
 
     }

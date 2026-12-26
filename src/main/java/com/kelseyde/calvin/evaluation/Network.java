@@ -52,7 +52,7 @@ public record Network(short[][] l0PsqWeights,
     public static final int Q3 = Q * Q * Q;
     public static final int Q4 = Q * Q * Q * Q;
     public static final int Q_BITS = Integer.numberOfTrailingZeros(Q);
-    public static final int SCALE = 154;
+    public static final int SCALE = 145;
 
     public static Network fromFile(String fileName) {
         try (InputStream inputStream = Network.class.getClassLoader().getResourceAsStream(fileName)) {

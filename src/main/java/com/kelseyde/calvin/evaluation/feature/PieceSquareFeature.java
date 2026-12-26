@@ -1,4 +1,4 @@
-package com.kelseyde.calvin.evaluation;
+package com.kelseyde.calvin.evaluation.feature;
 
 import com.kelseyde.calvin.board.Bits.Square;
 import com.kelseyde.calvin.board.Piece;
@@ -9,7 +9,7 @@ import com.kelseyde.calvin.board.Piece;
  * activated - meaning the piece is not present on that square. The presence or absence of a feature is represented by
  * a 1 or 0 respectively in the input layer.
  */
-public record Feature(Piece piece, int square, boolean white) {
+public record PieceSquareFeature(Piece piece, int square, boolean white) {
 
     public int index(boolean whitePerspective, boolean mirror) {
         int squareIndex = squareIndex(whitePerspective, mirror);

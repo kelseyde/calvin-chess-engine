@@ -5,6 +5,7 @@ import com.kelseyde.calvin.board.Bits.File;
 import com.kelseyde.calvin.board.Bits.Square;
 import com.kelseyde.calvin.evaluation.Accumulator.AccumulatorUpdate;
 import com.kelseyde.calvin.evaluation.InputBucketCache.BucketCacheEntry;
+import com.kelseyde.calvin.evaluation.feature.PieceSquareFeature;
 import com.kelseyde.calvin.search.Search;
 import com.kelseyde.calvin.uci.UCI;
 import jdk.incubator.vector.IntVector;
@@ -234,8 +235,8 @@ public class NNUE {
         short[] weights = NETWORK.l0Weights()[bucket];
 
         int addIndex = 0, subIndex = 0;
-        Feature[] adds = new Feature[32];
-        Feature[] subs = new Feature[32];
+        PieceSquareFeature[] adds = new PieceSquareFeature[32];
+        PieceSquareFeature[] subs = new PieceSquareFeature[32];
 
         // Loop over each colour and piece type
         for (int colourIndex = 0; colourIndex < 2; colourIndex++) {
@@ -250,14 +251,14 @@ public class NNUE {
                 long added = pieces & ~cachedPieces;
                 while (added != 0) {
                     int square = Bits.next(added);
-                    adds[addIndex++] = new Feature(piece, square, white);
+                    adds[addIndex++] = new PieceSquareFeature(piece, square, white);
                     added = Bits.pop(added);
                 }
 
                 long removed = cachedPieces & ~pieces;
                 while (removed != 0) {
                     int square = Bits.next(removed);
-                    subs[subIndex++] = new Feature(piece, square, white);
+                    subs[subIndex++] = new PieceSquareFeature(piece, square, white);
                     removed = Bits.pop(removed);
                 }
 
@@ -344,8 +345,8 @@ public class NNUE {
         Piece newPiece = move.isPromotion() ? move.promoPiece() : piece;
 
         AccumulatorUpdate update = new AccumulatorUpdate();
-        update.pushAdd(new Feature(newPiece, move.to(), white));
-        update.pushSub(new Feature(piece, move.from(), white));
+        update.pushAdd(new PieceSquareFeature(newPiece, move.to(), white));
+        update.pushSub(new PieceSquareFeature(piece, move.from(), white));
         return update;
 
     }
@@ -362,10 +363,10 @@ public class NNUE {
         int rookFrom = UCI.Options.chess960 ? move.to() : Castling.rookFrom(kingside, white);
         int rookTo = Castling.rookTo(kingside, white);
 
-        update.pushSub(new Feature(Piece.KING, kingFrom, white));
-        update.pushSub(new Feature(Piece.ROOK, rookFrom, white));
-        update.pushAdd(new Feature(Piece.KING, kingTo, white));
-        update.pushAdd(new Feature(Piece.ROOK, rookTo, white));
+        update.pushSub(new PieceSquareFeature(Piece.KING, kingFrom, white));
+        update.pushSub(new PieceSquareFeature(Piece.ROOK, rookFrom, white));
+        update.pushAdd(new PieceSquareFeature(Piece.KING, kingTo, white));
+        update.pushAdd(new PieceSquareFeature(Piece.ROOK, rookTo, white));
 
         return update;
 
@@ -383,9 +384,9 @@ public class NNUE {
         if (move.isEnPassant()) {
             captureSquare = white ? move.to() - 8 : move.to() + 8;
         }
-        update.pushSub(new Feature(piece, move.from(), white));
-        update.pushAdd(new Feature(newPiece, move.to(), white));
-        update.pushSub(new Feature(captured, captureSquare, !white));
+        update.pushSub(new PieceSquareFeature(piece, move.from(), white));
+        update.pushAdd(new PieceSquareFeature(newPiece, move.to(), white));
+        update.pushSub(new PieceSquareFeature(captured, captureSquare, !white));
         return update;
 
     }

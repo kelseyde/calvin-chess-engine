@@ -1,6 +1,7 @@
 package com.kelseyde.calvin.evaluation;
 
 import com.kelseyde.calvin.board.Colour;
+import com.kelseyde.calvin.evaluation.feature.PieceSquareFeature;
 import jdk.incubator.vector.ShortVector;
 import jdk.incubator.vector.VectorSpecies;
 
@@ -27,7 +28,7 @@ public class Accumulator {
         this.mirrored = new boolean[2];
     }
 
-    public void add(short[] weights, Feature feature, boolean whitePerspective) {
+    public void add(short[] weights, PieceSquareFeature feature, boolean whitePerspective) {
         // Add a single feature to the accumulator.
         boolean mirror = mirrored[Colour.index(whitePerspective)];
         int offset = feature.index(whitePerspective, mirror) * Network.L1_SIZE;
@@ -42,7 +43,7 @@ public class Accumulator {
         }
     }
 
-    public void sub(short[] weights, Feature feature, boolean whitePerspective) {
+    public void sub(short[] weights, PieceSquareFeature feature, boolean whitePerspective) {
         // Subtract a single feature from the accumulator.
         boolean mirror = mirrored[Colour.index(whitePerspective)];
         int offset = feature.index(whitePerspective, mirror) * Network.L1_SIZE;
@@ -57,7 +58,7 @@ public class Accumulator {
         }
     }
 
-    public void addAddAddAdd(short[] weights, Feature feat1, Feature feat2, Feature feat3, Feature feat4, boolean whitePerspective) {
+    public void addAddAddAdd(short[] weights, PieceSquareFeature feat1, PieceSquareFeature feat2, PieceSquareFeature feat3, PieceSquareFeature feat4, boolean whitePerspective) {
         // Add a quartet of features to the accumulator.
         boolean mirror = mirrored[Colour.index(whitePerspective)];
         int offset1 = feat1.index(whitePerspective, mirror) * Network.L1_SIZE;
@@ -78,7 +79,7 @@ public class Accumulator {
         }
     }
 
-    public void subSubSubSub(short[] weights, Feature feat1, Feature feat2, Feature feat3, Feature feat4, boolean whitePerspective) {
+    public void subSubSubSub(short[] weights, PieceSquareFeature feat1, PieceSquareFeature feat2, PieceSquareFeature feat3, PieceSquareFeature feat4, boolean whitePerspective) {
         // Subtract a quartet of features from the accumulator.
         boolean mirror = mirrored[Colour.index(whitePerspective)];
         int offset1 = feat1.index(whitePerspective, mirror) * Network.L1_SIZE;
@@ -111,7 +112,7 @@ public class Accumulator {
 
     public void add(Accumulator prev, AccumulatorUpdate update, short[] whiteWeights, short[] blackWeights) {
 
-        Feature add1 = update.adds[0];
+        PieceSquareFeature add1 = update.adds[0];
 
         boolean whiteMirror = mirrored[Colour.WHITE];
         boolean blackMirror = mirrored[Colour.BLACK];
@@ -134,8 +135,8 @@ public class Accumulator {
 
     public void addSub(Accumulator prev, AccumulatorUpdate update, short[] whiteWeights, short[] blackWeights) {
 
-        Feature add1 = update.adds[0];
-        Feature sub1 = update.subs[0];
+        PieceSquareFeature add1 = update.adds[0];
+        PieceSquareFeature sub1 = update.subs[0];
 
         boolean whiteMirror = mirrored[Colour.WHITE];
         boolean blackMirror = mirrored[Colour.BLACK];
@@ -162,9 +163,9 @@ public class Accumulator {
 
     public void addSubSub(Accumulator prev, AccumulatorUpdate update, short[] whiteWeights, short[] blackWeights) {
 
-        Feature add1 = update.adds[0];
-        Feature sub1 = update.subs[0];
-        Feature sub2 = update.subs[1];
+        PieceSquareFeature add1 = update.adds[0];
+        PieceSquareFeature sub1 = update.subs[0];
+        PieceSquareFeature sub2 = update.subs[1];
 
         boolean whiteMirror = mirrored[Colour.WHITE];
         boolean blackMirror = mirrored[Colour.BLACK];
@@ -195,10 +196,10 @@ public class Accumulator {
 
     public void addAddSubSub(Accumulator prev, AccumulatorUpdate update, short[] whiteWeights, short[] blackWeights) {
 
-        Feature add1 = update.adds[0];
-        Feature add2 = update.adds[1];
-        Feature sub1 = update.subs[0];
-        Feature sub2 = update.subs[1];
+        PieceSquareFeature add1 = update.adds[0];
+        PieceSquareFeature add2 = update.adds[1];
+        PieceSquareFeature sub1 = update.subs[0];
+        PieceSquareFeature sub2 = update.subs[1];
 
         boolean whiteMirror = mirrored[Colour.WHITE];
         boolean blackMirror = mirrored[Colour.BLACK];
@@ -253,17 +254,17 @@ public class Accumulator {
 
     public static class AccumulatorUpdate {
 
-        public final Feature[] adds = new Feature[2];
-        public final Feature[] subs = new Feature[2];
+        public final PieceSquareFeature[] adds = new PieceSquareFeature[2];
+        public final PieceSquareFeature[] subs = new PieceSquareFeature[2];
 
         public int addCount = 0;
         public int subCount = 0;
 
-        public void pushAdd(Feature add) {
+        public void pushAdd(PieceSquareFeature add) {
             adds[addCount++] = add;
         }
 
-        public void pushSub(Feature sub) {
+        public void pushSub(PieceSquareFeature sub) {
             subs[subCount++] = sub;
         }
 

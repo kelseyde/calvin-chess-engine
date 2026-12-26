@@ -14,7 +14,8 @@ import java.util.Arrays;
  * Represents the neural network used by the engine in its evaluation function.
  * The network is loaded from the configured file on startup.
  */
-public record Network(short[][] l0Weights,
+public record Network(short[][] l0PsqWeights,
+                      byte[] l0ThreatWeights,
                       short[] l0Biases,
                       short[][] l1Weights,
                       int[][] l1Biases,
@@ -22,6 +23,11 @@ public record Network(short[][] l0Weights,
                       int[][] l2Biases,
                       int[][] l3Weights,
                       int[] l3Biases) {
+
+    public static final int L0_PSQ_FEATURES = 768;
+    public static final int L0_THREAT_FEATURES = 59808;
+    public static final int L0_PAWN_PAIR_FEATURES = 4560;
+    public static final int L0_THREAT_PP_COMBINED_FEATURES = L0_THREAT_FEATURES + L0_PAWN_PAIR_FEATURES;
 
     public static final int L0_SIZE = 768;
     public static final int L1_SIZE = 1024;
@@ -76,8 +82,11 @@ public record Network(short[][] l0Weights,
 
         int inputBucketCount = (int) Arrays.stream(INPUT_BUCKETS).distinct().count();
 
-        short[][] l0Weights = new short[inputBucketCount][L0_SIZE * L1_SIZE];
-        Arrays.stream(l0Weights).forEach(weights -> loadI16s(buffer, weights));
+        short[][] l0PsqWeights = new short[inputBucketCount][L0_SIZE * L1_SIZE];
+        Arrays.stream(l0PsqWeights).forEach(weights -> loadI16s(buffer, weights));
+
+        byte[] l0ThreatWeights = new byte[L0_THREAT_PP_COMBINED_FEATURES * L1_SIZE];
+        loadI8s(buffer, l0ThreatWeights);
 
         short[] l0Biases = new short[L1_SIZE];
         loadI16s(buffer, l0Biases);
@@ -100,8 +109,21 @@ public record Network(short[][] l0Weights,
             l3Biases[bucket] = buffer.getInt();
         }
 
-        return new Network(l0Weights, l0Biases,
-                l1Weights, l1Biases, l2Weights, l2Biases, l3Weights, l3Biases);
+        return new Network(
+                l0PsqWeights,
+                l0ThreatWeights,
+                l0Biases,
+                l1Weights,
+                l1Biases,
+                l2Weights,
+                l2Biases,
+                l3Weights,
+                l3Biases
+        );
+    }
+
+    private static void loadI8s(ByteBuffer buffer, byte[] output) {
+        buffer.get(output);
     }
 
     private static void loadI16s(ByteBuffer buffer, short[] output) {

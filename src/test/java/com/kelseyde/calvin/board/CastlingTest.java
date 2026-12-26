@@ -14,18 +14,18 @@ public class CastlingTest {
     public void testSimpleKingsideCastling() {
 
         Board board = FEN.startpos().toBoard();
-        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"));
-        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"));
-        board.makeMove(TestUtils.getLegalMove(board, "g1", "f3"));
-        board.makeMove(TestUtils.getLegalMove(board, "g8", "f6"));
-        board.makeMove(TestUtils.getLegalMove(board, "f1", "b5"));
-        board.makeMove(TestUtils.getLegalMove(board, "f8", "b4"));
+        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "g1", "f3"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "g8", "f6"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "f1", "b5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "f8", "b4"), null);
 
         // white castles
-        board.makeMove(TestUtils.getLegalMove(board, "e1", "g1"));
+        board.makeMove(TestUtils.getLegalMove(board, "e1", "g1"), null);
 
         // black castles
-        board.makeMove(TestUtils.getLegalMove(board, "e8", "g8"));
+        board.makeMove(TestUtils.getLegalMove(board, "e8", "g8"), null);
 
     }
 
@@ -35,22 +35,22 @@ public class CastlingTest {
         UCI.Options.chess960 = true;
 
         Board board = FEN.startpos().toBoard();
-        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"));
-        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"));
-        board.makeMove(TestUtils.getLegalMove(board, "g1", "f3"));
-        board.makeMove(TestUtils.getLegalMove(board, "g8", "f6"));
-        board.makeMove(TestUtils.getLegalMove(board, "f1", "b5"));
-        board.makeMove(TestUtils.getLegalMove(board, "f8", "b4"));
+        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "g1", "f3"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "g8", "f6"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "f1", "b5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "f8", "b4"), null);
 
         // white castles
-        board.makeMove(TestUtils.getLegalMove(board, "e1", "h1"));
+        board.makeMove(TestUtils.getLegalMove(board, "e1", "h1"), null);
         Assertions.assertEquals(Piece.KING, board.pieceAt(Square.fromNotation("g1")));
         Assertions.assertEquals(Piece.ROOK, board.pieceAt(Square.fromNotation("f1")));
         Assertions.assertEquals(Bits.of(Square.fromNotation("g1")), board.getKing(true));
         Assertions.assertTrue(Bits.contains(board.getRooks(true), Square.fromNotation("f1")));
 
         // black castles
-        board.makeMove(TestUtils.getLegalMove(board, "e8", "h8"));
+        board.makeMove(TestUtils.getLegalMove(board, "e8", "h8"), null);
         Assertions.assertEquals(Piece.KING, board.pieceAt(Square.fromNotation("g8")));
         Assertions.assertEquals(Piece.ROOK, board.pieceAt(Square.fromNotation("f8")));
         Assertions.assertEquals(Bits.of(Square.fromNotation("g8")), board.getKing(false));
@@ -64,20 +64,20 @@ public class CastlingTest {
     public void testSimpleQueensideCastling() {
 
         Board board = FEN.startpos().toBoard();
-        board.makeMove(TestUtils.getLegalMove(board, "d2", "d4"));
-        board.makeMove(TestUtils.getLegalMove(board, "d7", "d5"));
-        board.makeMove(TestUtils.getLegalMove(board, "b1", "c3"));
-        board.makeMove(TestUtils.getLegalMove(board, "b8", "c6"));
-        board.makeMove(TestUtils.getLegalMove(board, "c1", "f4"));
-        board.makeMove(TestUtils.getLegalMove(board, "c8", "f5"));
-        board.makeMove(TestUtils.getLegalMove(board, "d1", "d2"));
-        board.makeMove(TestUtils.getLegalMove(board, "d8", "d7"));
+        board.makeMove(TestUtils.getLegalMove(board, "d2", "d4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d7", "d5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "b1", "c3"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "b8", "c6"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "c1", "f4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "c8", "f5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d1", "d2"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d8", "d7"), null);
 
         // white castles
-        board.makeMove(TestUtils.getLegalMove(board, "e1", "c1"));
+        board.makeMove(TestUtils.getLegalMove(board, "e1", "c1"), null);
 
         // black castles
-        board.makeMove(TestUtils.getLegalMove(board, "e8", "c8"));
+        board.makeMove(TestUtils.getLegalMove(board, "e8", "c8"), null);
 
     }
 
@@ -89,14 +89,14 @@ public class CastlingTest {
         Board board = Board.from("r3kbnr/pppqpppp/2n5/3p1b2/3P1B2/2N5/PPPQPPPP/R3KBNR w KQkq - 6 5");
 
         // white castles
-        board.makeMove(TestUtils.getLegalMove(board, "e1", "a1"));
+        board.makeMove(TestUtils.getLegalMove(board, "e1", "a1"), null);
         Assertions.assertEquals(Piece.KING, board.pieceAt(Square.fromNotation("c1")));
         Assertions.assertEquals(Piece.ROOK, board.pieceAt(Square.fromNotation("d1")));
         Assertions.assertEquals(Bits.of(Square.fromNotation("c1")), board.getKing(true));
         Assertions.assertTrue(Bits.contains(board.getRooks(true), Square.fromNotation("d1")));
 
         // black castles
-        board.makeMove(TestUtils.getLegalMove(board, "e8", "a8"));
+        board.makeMove(TestUtils.getLegalMove(board, "e8", "a8"), null);
         Assertions.assertEquals(Piece.KING, board.pieceAt(Square.fromNotation("c8")));
         Assertions.assertEquals(Piece.ROOK, board.pieceAt(Square.fromNotation("d8")));
         Assertions.assertEquals(Bits.of(Square.fromNotation("c8")), board.getKing(false));
@@ -112,25 +112,25 @@ public class CastlingTest {
         Board board = FEN.startpos().toBoard();
 
         // white tries to kingside castle
-        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e1", "g1")));
+        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e1", "g1"), null));
 
         // white makes legal move instead
-        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"));
+        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"), null);
 
         // black tries to kingside castle
-        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e8", "g8")));
+        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e8", "g8"), null));
 
         // black makes legal move instead
-        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"));
+        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"), null);
 
         // white tries to queenside castle
-        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e1", "c1")));
+        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e1", "c1"), null));
 
         // white makes legal move instead
-        board.makeMove(TestUtils.getLegalMove(board, "d2", "d4"));
+        board.makeMove(TestUtils.getLegalMove(board, "d2", "d4"), null);
 
         // black tries to queenside castle
-        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e8", "c8")));
+        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e8", "c8"), null));
     }
 
     @Test
@@ -138,11 +138,11 @@ public class CastlingTest {
 
         Board board = FEN.startpos().toBoard();
 
-        board.makeMove(TestUtils.getLegalMove(board, "g1", "f3"));
-        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"));
+        board.makeMove(TestUtils.getLegalMove(board, "g1", "f3"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"), null);
 
         // white tries to kingside castle
-        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e1", "g1")));
+        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e1", "g1"), null));
 
     }
 
@@ -151,11 +151,11 @@ public class CastlingTest {
 
         Board board = FEN.startpos().toBoard();
 
-        board.makeMove(TestUtils.getLegalMove(board, "b1", "c3"));
-        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"));
+        board.makeMove(TestUtils.getLegalMove(board, "b1", "c3"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"), null);
 
         // white tries to kingside castle
-        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e1", "c1")));
+        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e1", "c1"), null));
 
     }
 
@@ -163,54 +163,54 @@ public class CastlingTest {
     public void cannotKingsideCastleIfKingNotOnStartingSquare() {
 
         Board board = FEN.startpos().toBoard();
-        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"));
-        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"));
-        board.makeMove(TestUtils.getLegalMove(board, "g1", "f3"));
-        board.makeMove(TestUtils.getLegalMove(board, "g8", "f6"));
-        board.makeMove(TestUtils.getLegalMove(board, "f1", "b5"));
-        board.makeMove(TestUtils.getLegalMove(board, "f8", "e7"));
+        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "g1", "f3"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "g8", "f6"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "f1", "b5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "f8", "e7"), null);
 
         // white king moves
-        board.makeMove(TestUtils.getLegalMove(board, "e1", "f1"));
+        board.makeMove(TestUtils.getLegalMove(board, "e1", "f1"), null);
         // black king moves
-        board.makeMove(TestUtils.getLegalMove(board, "e8", "f8"));
+        board.makeMove(TestUtils.getLegalMove(board, "e8", "f8"), null);
 
         // white tries to castle
-        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e1", "g1")));
+        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e1", "g1"), null));
 
         // white makes a legal move instead
-        board.makeMove(TestUtils.getLegalMove(board, "a2", "a3"));
+        board.makeMove(TestUtils.getLegalMove(board, "a2", "a3"), null);
 
         // black tries to castle
-        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e8", "g8")));
+        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e8", "g8"), null));
     }
 
     @Test
     public void cannotQueensideCastleIfKingNotOnStartingSquare() {
 
         Board board = FEN.startpos().toBoard();
-        board.makeMove(TestUtils.getLegalMove(board, "d2", "d4"));
-        board.makeMove(TestUtils.getLegalMove(board, "d7", "d5"));
-        board.makeMove(TestUtils.getLegalMove(board, "b1", "c3"));
-        board.makeMove(TestUtils.getLegalMove(board, "b8", "c6"));
-        board.makeMove(TestUtils.getLegalMove(board, "c1", "f4"));
-        board.makeMove(TestUtils.getLegalMove(board, "c8", "f5"));
-        board.makeMove(TestUtils.getLegalMove(board, "d1", "d2"));
-        board.makeMove(TestUtils.getLegalMove(board, "d8", "d7"));
+        board.makeMove(TestUtils.getLegalMove(board, "d2", "d4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d7", "d5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "b1", "c3"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "b8", "c6"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "c1", "f4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "c8", "f5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d1", "d2"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d8", "d7"), null);
 
         // white king moves
-        board.makeMove(TestUtils.getLegalMove(board, "e1", "d1"));
+        board.makeMove(TestUtils.getLegalMove(board, "e1", "d1"), null);
         // black king moves
-        board.makeMove(TestUtils.getLegalMove(board, "e8", "d8"));
+        board.makeMove(TestUtils.getLegalMove(board, "e8", "d8"), null);
 
         // white tries to castle
-        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e1", "c1")));
+        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e1", "c1"), null));
 
         // white makes a legal move instead
-        board.makeMove(TestUtils.getLegalMove(board, "a2", "a3"));
+        board.makeMove(TestUtils.getLegalMove(board, "a2", "a3"), null);
 
         // black tries to castle
-        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e8", "c8")));
+        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e8", "c8"), null));
 
     }
 
@@ -218,64 +218,64 @@ public class CastlingTest {
     public void cannotKingsideCastleIfKingHasMoved() {
 
         Board board = FEN.startpos().toBoard();
-        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"));
-        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"));
-        board.makeMove(TestUtils.getLegalMove(board, "g1", "f3"));
-        board.makeMove(TestUtils.getLegalMove(board, "g8", "f6"));
-        board.makeMove(TestUtils.getLegalMove(board, "f1", "b5"));
-        board.makeMove(TestUtils.getLegalMove(board, "f8", "e7"));
+        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "g1", "f3"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "g8", "f6"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "f1", "b5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "f8", "e7"), null);
 
         // white king moves
-        board.makeMove(TestUtils.getLegalMove(board, "e1", "f1"));
+        board.makeMove(TestUtils.getLegalMove(board, "e1", "f1"), null);
         // black king moves
-        board.makeMove(TestUtils.getLegalMove(board, "e8", "f8"));
+        board.makeMove(TestUtils.getLegalMove(board, "e8", "f8"), null);
 
         // white king moves back
-        board.makeMove(TestUtils.getLegalMove(board, "f1", "e1"));
+        board.makeMove(TestUtils.getLegalMove(board, "f1", "e1"), null);
         // black king moves back
-        board.makeMove(TestUtils.getLegalMove(board, "f8", "e8"));
+        board.makeMove(TestUtils.getLegalMove(board, "f8", "e8"), null);
 
         // white tries to castle
-        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e1", "g1")));
+        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e1", "g1"), null));
 
         // white makes a legal move instead
-        board.makeMove(TestUtils.getLegalMove(board, "a2", "a3"));
+        board.makeMove(TestUtils.getLegalMove(board, "a2", "a3"), null);
 
         // black tries to castle
-        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e8", "g8")));
+        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e8", "g8"), null));
     }
 
     @Test
     public void cannotQueensideCastleIfKingHasMoved() {
 
         Board board = FEN.startpos().toBoard();
-        board.makeMove(TestUtils.getLegalMove(board, "d2", "d4"));
-        board.makeMove(TestUtils.getLegalMove(board, "d7", "d5"));
-        board.makeMove(TestUtils.getLegalMove(board, "b1", "c3"));
-        board.makeMove(TestUtils.getLegalMove(board, "b8", "c6"));
-        board.makeMove(TestUtils.getLegalMove(board, "c1", "f4"));
-        board.makeMove(TestUtils.getLegalMove(board, "c8", "f5"));
-        board.makeMove(TestUtils.getLegalMove(board, "d1", "d2"));
-        board.makeMove(TestUtils.getLegalMove(board, "d8", "d7"));
+        board.makeMove(TestUtils.getLegalMove(board, "d2", "d4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d7", "d5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "b1", "c3"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "b8", "c6"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "c1", "f4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "c8", "f5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d1", "d2"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d8", "d7"), null);
 
         // white king moves
-        board.makeMove(TestUtils.getLegalMove(board, "e1", "d1"));
+        board.makeMove(TestUtils.getLegalMove(board, "e1", "d1"), null);
         // black king moves
-        board.makeMove(TestUtils.getLegalMove(board, "e8", "d8"));
+        board.makeMove(TestUtils.getLegalMove(board, "e8", "d8"), null);
 
         // white king moves back
-        board.makeMove(TestUtils.getLegalMove(board, "d1", "e1"));
+        board.makeMove(TestUtils.getLegalMove(board, "d1", "e1"), null);
         // black king moves back
-        board.makeMove(TestUtils.getLegalMove(board, "d8", "e8"));
+        board.makeMove(TestUtils.getLegalMove(board, "d8", "e8"), null);
 
         // white tries to castle
-        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e1", "c1")));
+        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e1", "c1"), null));
 
         // white makes a legal move instead
-        board.makeMove(TestUtils.getLegalMove(board, "a2", "a3"));
+        board.makeMove(TestUtils.getLegalMove(board, "a2", "a3"), null);
 
         // black tries to castle
-        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e8", "c8")));
+        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e8", "c8"), null));
 
     }
 
@@ -283,64 +283,64 @@ public class CastlingTest {
     public void cannotKingsideCastleIfRookHasMoved() {
 
         Board board = FEN.startpos().toBoard();
-        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"));
-        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"));
-        board.makeMove(TestUtils.getLegalMove(board, "g1", "f3"));
-        board.makeMove(TestUtils.getLegalMove(board, "g8", "f6"));
-        board.makeMove(TestUtils.getLegalMove(board, "f1", "b5"));
-        board.makeMove(TestUtils.getLegalMove(board, "f8", "e7"));
+        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "g1", "f3"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "g8", "f6"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "f1", "b5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "f8", "e7"), null);
 
         // white rook moves
-        board.makeMove(TestUtils.getLegalMove(board, "h1", "g1"));
+        board.makeMove(TestUtils.getLegalMove(board, "h1", "g1"), null);
         // black rook moves
-        board.makeMove(TestUtils.getLegalMove(board, "h8", "g8"));
+        board.makeMove(TestUtils.getLegalMove(board, "h8", "g8"), null);
 
         // white rook moves back
-        board.makeMove(TestUtils.getLegalMove(board, "g1", "h1"));
+        board.makeMove(TestUtils.getLegalMove(board, "g1", "h1"), null);
         // black rook moves back
-        board.makeMove(TestUtils.getLegalMove(board, "g8", "h8"));
+        board.makeMove(TestUtils.getLegalMove(board, "g8", "h8"), null);
 
         // white tries to castle
-        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e1", "g1")));
+        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e1", "g1"), null));
 
         // white makes a legal move instead
-        board.makeMove(TestUtils.getLegalMove(board, "a2", "a3"));
+        board.makeMove(TestUtils.getLegalMove(board, "a2", "a3"), null);
 
         // black tries to castle
-        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e8", "g8")));
+        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e8", "g8"), null));
     }
 
     @Test
     public void cannotQueensideCastleIfRookHasMoved() {
 
         Board board = FEN.startpos().toBoard();
-        board.makeMove(TestUtils.getLegalMove(board, "d2", "d4"));
-        board.makeMove(TestUtils.getLegalMove(board, "d7", "d5"));
-        board.makeMove(TestUtils.getLegalMove(board, "b1", "c3"));
-        board.makeMove(TestUtils.getLegalMove(board, "b8", "c6"));
-        board.makeMove(TestUtils.getLegalMove(board, "c1", "f4"));
-        board.makeMove(TestUtils.getLegalMove(board, "c8", "f5"));
-        board.makeMove(TestUtils.getLegalMove(board, "d1", "d2"));
-        board.makeMove(TestUtils.getLegalMove(board, "d8", "d7"));
+        board.makeMove(TestUtils.getLegalMove(board, "d2", "d4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d7", "d5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "b1", "c3"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "b8", "c6"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "c1", "f4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "c8", "f5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d1", "d2"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d8", "d7"), null);
 
         // white rook moves
-        board.makeMove(TestUtils.getLegalMove(board, "a1", "b1"));
+        board.makeMove(TestUtils.getLegalMove(board, "a1", "b1"), null);
         // black rook moves
-        board.makeMove(TestUtils.getLegalMove(board, "a8", "b8"));
+        board.makeMove(TestUtils.getLegalMove(board, "a8", "b8"), null);
 
         // white rook moves back
-        board.makeMove(TestUtils.getLegalMove(board, "b1", "a1"));
+        board.makeMove(TestUtils.getLegalMove(board, "b1", "a1"), null);
         // black rook moves back
-        board.makeMove(TestUtils.getLegalMove(board, "b8", "a8"));
+        board.makeMove(TestUtils.getLegalMove(board, "b8", "a8"), null);
 
         // white tries to castle
-        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e1", "c1")));
+        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e1", "c1"), null));
 
         // white makes a legal move instead
-        board.makeMove(TestUtils.getLegalMove(board, "a2", "a3"));
+        board.makeMove(TestUtils.getLegalMove(board, "a2", "a3"), null);
 
         // black tries to castle
-        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e8", "c8")));
+        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e8", "c8"), null));
 
     }
 
@@ -351,13 +351,13 @@ public class CastlingTest {
         Board board = FEN.parse(fen).toBoard();
 
         // black rook captures white rook
-        board.makeMove(TestUtils.getLegalMove(board, "h8", "h1"));
+        board.makeMove(TestUtils.getLegalMove(board, "h8", "h1"), null);
 
         // white king captures back
-        board.makeMove(TestUtils.getLegalMove(board, "g1", "h1"));
+        board.makeMove(TestUtils.getLegalMove(board, "g1", "h1"), null);
 
         // black tries to castle
-        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e8", "g8")));
+        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e8", "g8"), null));
 
     }
 
@@ -367,7 +367,7 @@ public class CastlingTest {
         Board board = Board.from("rnbqkbn1/pppppppp/8/6r1/1B6/5N2/PPPPPP1P/RNBQK2R w KQq - 0 1");
 
         // white tries to castle
-        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e1", "g1")));
+        Assertions.assertThrows(IllegalMoveException.class, () -> board.makeMove(TestUtils.getLegalMove(board, "e1", "g1"), null));
 
     }
 

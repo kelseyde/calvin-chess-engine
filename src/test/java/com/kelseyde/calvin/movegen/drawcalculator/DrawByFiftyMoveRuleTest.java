@@ -16,166 +16,166 @@ public class DrawByFiftyMoveRuleTest {
         Board board = FEN.parse(fen).toBoard();
 
         // black knight captures white queen
-        board.makeMove(TestUtils.getLegalMove(board, "c3", "d5"));
+        board.makeMove(TestUtils.getLegalMove(board, "c3", "d5"), null);
 
         // kings walk about until 50 move rule reached
-        board.makeMove(TestUtils.getLegalMove(board, "a1", "a2"));
-        board.makeMove(TestUtils.getLegalMove(board, "h8", "h7"));
+        board.makeMove(TestUtils.getLegalMove(board, "a1", "a2"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h8", "h7"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "a2", "a3"));
-        board.makeMove(TestUtils.getLegalMove(board, "h7", "h6"));
+        board.makeMove(TestUtils.getLegalMove(board, "a2", "a3"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h7", "h6"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "a3", "a4"));
-        board.makeMove(TestUtils.getLegalMove(board, "h6", "h5"));
+        board.makeMove(TestUtils.getLegalMove(board, "a3", "a4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h6", "h5"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "a4", "a5"));
-        board.makeMove(TestUtils.getLegalMove(board, "h5", "h4"));
+        board.makeMove(TestUtils.getLegalMove(board, "a4", "a5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h5", "h4"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "a5", "a6"));
-        board.makeMove(TestUtils.getLegalMove(board, "h4", "h3"));
+        board.makeMove(TestUtils.getLegalMove(board, "a5", "a6"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h4", "h3"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "a6", "a7"));
-        board.makeMove(TestUtils.getLegalMove(board, "h3", "h2"));
+        board.makeMove(TestUtils.getLegalMove(board, "a6", "a7"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h3", "h2"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "a7", "a8"));
-        board.makeMove(TestUtils.getLegalMove(board, "h2", "h1"));
+        board.makeMove(TestUtils.getLegalMove(board, "a7", "a8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h2", "h1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "a8", "b8"));
-        board.makeMove(TestUtils.getLegalMove(board, "h1", "g1"));
+        board.makeMove(TestUtils.getLegalMove(board, "a8", "b8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h1", "g1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "b8", "c8"));
-        board.makeMove(TestUtils.getLegalMove(board, "g1", "f1"));
+        board.makeMove(TestUtils.getLegalMove(board, "b8", "c8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "g1", "f1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "c8", "d8"));
-        board.makeMove(TestUtils.getLegalMove(board, "f1", "e1"));
+        board.makeMove(TestUtils.getLegalMove(board, "c8", "d8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "f1", "e1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "d8", "e8"));
-        board.makeMove(TestUtils.getLegalMove(board, "e1", "d1"));
+        board.makeMove(TestUtils.getLegalMove(board, "d8", "e8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e1", "d1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "e8", "f8"));
-        board.makeMove(TestUtils.getLegalMove(board, "d1", "c1"));
+        board.makeMove(TestUtils.getLegalMove(board, "e8", "f8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d1", "c1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "f8", "g8"));
-        board.makeMove(TestUtils.getLegalMove(board, "c1", "b1"));
+        board.makeMove(TestUtils.getLegalMove(board, "f8", "g8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "c1", "b1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "g8", "h8"));
-        board.makeMove(TestUtils.getLegalMove(board, "b1", "a1"));
+        board.makeMove(TestUtils.getLegalMove(board, "g8", "h8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "b1", "a1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h8", "h7"));
-        board.makeMove(TestUtils.getLegalMove(board, "a1", "a2"));
+        board.makeMove(TestUtils.getLegalMove(board, "h8", "h7"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a1", "a2"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h7", "h6"));
-        board.makeMove(TestUtils.getLegalMove(board, "a2", "a3"));
+        board.makeMove(TestUtils.getLegalMove(board, "h7", "h6"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a2", "a3"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h6", "h5"));
-        board.makeMove(TestUtils.getLegalMove(board, "a3", "a4"));
+        board.makeMove(TestUtils.getLegalMove(board, "h6", "h5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a3", "a4"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h5", "h4"));
-        board.makeMove(TestUtils.getLegalMove(board, "a4", "a5"));
+        board.makeMove(TestUtils.getLegalMove(board, "h5", "h4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a4", "a5"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h4", "h3"));
-        board.makeMove(TestUtils.getLegalMove(board, "a5", "a6"));
+        board.makeMove(TestUtils.getLegalMove(board, "h4", "h3"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a5", "a6"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h3", "h2"));
-        board.makeMove(TestUtils.getLegalMove(board, "a6", "a7"));
+        board.makeMove(TestUtils.getLegalMove(board, "h3", "h2"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a6", "a7"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h2", "h1"));
-        board.makeMove(TestUtils.getLegalMove(board, "a7", "a8"));
+        board.makeMove(TestUtils.getLegalMove(board, "h2", "h1"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a7", "a8"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h1", "g1"));
-        board.makeMove(TestUtils.getLegalMove(board, "a8", "b8"));
+        board.makeMove(TestUtils.getLegalMove(board, "h1", "g1"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a8", "b8"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "g1", "f1"));
-        board.makeMove(TestUtils.getLegalMove(board, "b8", "c8"));
+        board.makeMove(TestUtils.getLegalMove(board, "g1", "f1"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "b8", "c8"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "f1", "e1"));
-        board.makeMove(TestUtils.getLegalMove(board, "c8", "d8"));
+        board.makeMove(TestUtils.getLegalMove(board, "f1", "e1"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "c8", "d8"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "e1", "d1"));
-        board.makeMove(TestUtils.getLegalMove(board, "d8", "e8"));
+        board.makeMove(TestUtils.getLegalMove(board, "e1", "d1"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d8", "e8"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "d1", "c1"));
-        board.makeMove(TestUtils.getLegalMove(board, "e8", "f8"));
+        board.makeMove(TestUtils.getLegalMove(board, "d1", "c1"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e8", "f8"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "c1", "b1"));
-        board.makeMove(TestUtils.getLegalMove(board, "f8", "g8"));
+        board.makeMove(TestUtils.getLegalMove(board, "c1", "b1"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "f8", "g8"), null);
 
         Assertions.assertFalse(Score.isDraw(board));
 
-        board.makeMove(TestUtils.getLegalMove(board, "b1", "a1"));
-        board.makeMove(TestUtils.getLegalMove(board, "g8", "h8"));
+        board.makeMove(TestUtils.getLegalMove(board, "b1", "a1"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "g8", "h8"), null);
 
         // position now repeated once
         Assertions.assertTrue(Score.isDraw(board));
 
-        board.makeMove(TestUtils.getLegalMove(board, "a1", "a2"));
-        board.makeMove(TestUtils.getLegalMove(board, "h8", "h7"));
+        board.makeMove(TestUtils.getLegalMove(board, "a1", "a2"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h8", "h7"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "a2", "a3"));
-        board.makeMove(TestUtils.getLegalMove(board, "h7", "h6"));
+        board.makeMove(TestUtils.getLegalMove(board, "a2", "a3"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h7", "h6"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "a3", "a4"));
-        board.makeMove(TestUtils.getLegalMove(board, "h6", "h5"));
+        board.makeMove(TestUtils.getLegalMove(board, "a3", "a4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h6", "h5"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "a4", "a5"));
-        board.makeMove(TestUtils.getLegalMove(board, "h5", "h4"));
+        board.makeMove(TestUtils.getLegalMove(board, "a4", "a5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h5", "h4"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "a5", "a6"));
-        board.makeMove(TestUtils.getLegalMove(board, "h4", "h3"));
+        board.makeMove(TestUtils.getLegalMove(board, "a5", "a6"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h4", "h3"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "a6", "a7"));
-        board.makeMove(TestUtils.getLegalMove(board, "h3", "h2"));
+        board.makeMove(TestUtils.getLegalMove(board, "a6", "a7"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h3", "h2"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "a7", "a8"));
-        board.makeMove(TestUtils.getLegalMove(board, "h2", "h1"));
+        board.makeMove(TestUtils.getLegalMove(board, "a7", "a8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h2", "h1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "a8", "b8"));
-        board.makeMove(TestUtils.getLegalMove(board, "h1", "g1"));
+        board.makeMove(TestUtils.getLegalMove(board, "a8", "b8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h1", "g1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "b8", "c8"));
-        board.makeMove(TestUtils.getLegalMove(board, "g1", "f1"));
+        board.makeMove(TestUtils.getLegalMove(board, "b8", "c8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "g1", "f1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "c8", "d8"));
-        board.makeMove(TestUtils.getLegalMove(board, "f1", "e1"));
+        board.makeMove(TestUtils.getLegalMove(board, "c8", "d8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "f1", "e1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "d8", "e8"));
-        board.makeMove(TestUtils.getLegalMove(board, "e1", "d1"));
+        board.makeMove(TestUtils.getLegalMove(board, "d8", "e8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e1", "d1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "e8", "f8"));
-        board.makeMove(TestUtils.getLegalMove(board, "d1", "c1"));
+        board.makeMove(TestUtils.getLegalMove(board, "e8", "f8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d1", "c1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "f8", "g8"));
-        board.makeMove(TestUtils.getLegalMove(board, "c1", "b1"));
+        board.makeMove(TestUtils.getLegalMove(board, "f8", "g8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "c1", "b1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "g8", "h8"));
-        board.makeMove(TestUtils.getLegalMove(board, "b1", "a1"));
+        board.makeMove(TestUtils.getLegalMove(board, "g8", "h8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "b1", "a1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h8", "h7"));
-        board.makeMove(TestUtils.getLegalMove(board, "a1", "a2"));
+        board.makeMove(TestUtils.getLegalMove(board, "h8", "h7"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a1", "a2"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h7", "h6"));
-        board.makeMove(TestUtils.getLegalMove(board, "a2", "a3"));
+        board.makeMove(TestUtils.getLegalMove(board, "h7", "h6"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a2", "a3"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h6", "h5"));
-        board.makeMove(TestUtils.getLegalMove(board, "a3", "a4"));
+        board.makeMove(TestUtils.getLegalMove(board, "h6", "h5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a3", "a4"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h5", "h4"));
-        board.makeMove(TestUtils.getLegalMove(board, "a4", "a5"));
+        board.makeMove(TestUtils.getLegalMove(board, "h5", "h4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a4", "a5"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h4", "h3"));
-        board.makeMove(TestUtils.getLegalMove(board, "a5", "a6"));
+        board.makeMove(TestUtils.getLegalMove(board, "h4", "h3"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a5", "a6"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h3", "h2"));
-        board.makeMove(TestUtils.getLegalMove(board, "a6", "a7"));
+        board.makeMove(TestUtils.getLegalMove(board, "h3", "h2"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a6", "a7"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h2", "h1"));
-        board.makeMove(TestUtils.getLegalMove(board, "a7", "a8"));
+        board.makeMove(TestUtils.getLegalMove(board, "h2", "h1"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a7", "a8"), null);
 
         // 50 move rule not yet reached
-        board.makeMove(TestUtils.getLegalMove(board, "h1", "g1"));
+        board.makeMove(TestUtils.getLegalMove(board, "h1", "g1"), null);
         Assertions.assertFalse(Score.isFiftyMoveRule(board));
 
-        board.makeMove(TestUtils.getLegalMove(board, "a8", "b8"));
+        board.makeMove(TestUtils.getLegalMove(board, "a8", "b8"), null);
         // 50 move rule reached
         Assertions.assertTrue(Score.isFiftyMoveRule(board));
 
@@ -188,161 +188,161 @@ public class DrawByFiftyMoveRuleTest {
         Board board = FEN.parse(fen).toBoard();
 
         // white pawn makes last possible pawn move
-        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"));
+        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"), null);
 
         // kings walk about until 50 move rule reached
-        board.makeMove(TestUtils.getLegalMove(board, "a1", "a2"));
-        board.makeMove(TestUtils.getLegalMove(board, "h8", "h7"));
+        board.makeMove(TestUtils.getLegalMove(board, "a1", "a2"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h8", "h7"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "a2", "a3"));
-        board.makeMove(TestUtils.getLegalMove(board, "h7", "h6"));
+        board.makeMove(TestUtils.getLegalMove(board, "a2", "a3"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h7", "h6"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "a3", "a4"));
-        board.makeMove(TestUtils.getLegalMove(board, "h6", "h5"));
+        board.makeMove(TestUtils.getLegalMove(board, "a3", "a4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h6", "h5"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "a4", "a5"));
-        board.makeMove(TestUtils.getLegalMove(board, "h5", "h4"));
+        board.makeMove(TestUtils.getLegalMove(board, "a4", "a5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h5", "h4"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "a5", "a6"));
-        board.makeMove(TestUtils.getLegalMove(board, "h4", "h3"));
+        board.makeMove(TestUtils.getLegalMove(board, "a5", "a6"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h4", "h3"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "a6", "a7"));
-        board.makeMove(TestUtils.getLegalMove(board, "h3", "h2"));
+        board.makeMove(TestUtils.getLegalMove(board, "a6", "a7"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h3", "h2"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "a7", "a8"));
-        board.makeMove(TestUtils.getLegalMove(board, "h2", "h1"));
+        board.makeMove(TestUtils.getLegalMove(board, "a7", "a8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h2", "h1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "a8", "b8"));
-        board.makeMove(TestUtils.getLegalMove(board, "h1", "g1"));
+        board.makeMove(TestUtils.getLegalMove(board, "a8", "b8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h1", "g1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "b8", "c8"));
-        board.makeMove(TestUtils.getLegalMove(board, "g1", "f1"));
+        board.makeMove(TestUtils.getLegalMove(board, "b8", "c8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "g1", "f1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "c8", "d8"));
-        board.makeMove(TestUtils.getLegalMove(board, "f1", "e1"));
+        board.makeMove(TestUtils.getLegalMove(board, "c8", "d8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "f1", "e1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "d8", "e8"));
-        board.makeMove(TestUtils.getLegalMove(board, "e1", "d1"));
+        board.makeMove(TestUtils.getLegalMove(board, "d8", "e8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e1", "d1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "e8", "f8"));
-        board.makeMove(TestUtils.getLegalMove(board, "d1", "c1"));
+        board.makeMove(TestUtils.getLegalMove(board, "e8", "f8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d1", "c1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "f8", "g8"));
-        board.makeMove(TestUtils.getLegalMove(board, "c1", "b1"));
+        board.makeMove(TestUtils.getLegalMove(board, "f8", "g8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "c1", "b1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "g8", "h8"));
-        board.makeMove(TestUtils.getLegalMove(board, "b1", "a1"));
+        board.makeMove(TestUtils.getLegalMove(board, "g8", "h8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "b1", "a1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h8", "h7"));
-        board.makeMove(TestUtils.getLegalMove(board, "a1", "a2"));
+        board.makeMove(TestUtils.getLegalMove(board, "h8", "h7"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a1", "a2"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h7", "h6"));
-        board.makeMove(TestUtils.getLegalMove(board, "a2", "a3"));
+        board.makeMove(TestUtils.getLegalMove(board, "h7", "h6"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a2", "a3"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h6", "h5"));
-        board.makeMove(TestUtils.getLegalMove(board, "a3", "a4"));
+        board.makeMove(TestUtils.getLegalMove(board, "h6", "h5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a3", "a4"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h5", "h4"));
-        board.makeMove(TestUtils.getLegalMove(board, "a4", "a5"));
+        board.makeMove(TestUtils.getLegalMove(board, "h5", "h4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a4", "a5"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h4", "h3"));
-        board.makeMove(TestUtils.getLegalMove(board, "a5", "a6"));
+        board.makeMove(TestUtils.getLegalMove(board, "h4", "h3"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a5", "a6"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h3", "h2"));
-        board.makeMove(TestUtils.getLegalMove(board, "a6", "a7"));
+        board.makeMove(TestUtils.getLegalMove(board, "h3", "h2"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a6", "a7"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h2", "h1"));
-        board.makeMove(TestUtils.getLegalMove(board, "a7", "a8"));
+        board.makeMove(TestUtils.getLegalMove(board, "h2", "h1"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a7", "a8"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h1", "g1"));
-        board.makeMove(TestUtils.getLegalMove(board, "a8", "b8"));
+        board.makeMove(TestUtils.getLegalMove(board, "h1", "g1"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a8", "b8"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "g1", "f1"));
-        board.makeMove(TestUtils.getLegalMove(board, "b8", "c8"));
+        board.makeMove(TestUtils.getLegalMove(board, "g1", "f1"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "b8", "c8"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "f1", "e1"));
-        board.makeMove(TestUtils.getLegalMove(board, "c8", "d8"));
+        board.makeMove(TestUtils.getLegalMove(board, "f1", "e1"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "c8", "d8"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "e1", "d1"));
-        board.makeMove(TestUtils.getLegalMove(board, "d8", "e8"));
+        board.makeMove(TestUtils.getLegalMove(board, "e1", "d1"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d8", "e8"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "d1", "c1"));
-        board.makeMove(TestUtils.getLegalMove(board, "e8", "f8"));
+        board.makeMove(TestUtils.getLegalMove(board, "d1", "c1"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e8", "f8"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "c1", "b1"));
-        board.makeMove(TestUtils.getLegalMove(board, "f8", "g8"));
+        board.makeMove(TestUtils.getLegalMove(board, "c1", "b1"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "f8", "g8"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "b1", "a1"));
-        board.makeMove(TestUtils.getLegalMove(board, "g8", "h8"));
+        board.makeMove(TestUtils.getLegalMove(board, "b1", "a1"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "g8", "h8"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "a1", "a2"));
-        board.makeMove(TestUtils.getLegalMove(board, "h8", "h7"));
+        board.makeMove(TestUtils.getLegalMove(board, "a1", "a2"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h8", "h7"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "a2", "a3"));
-        board.makeMove(TestUtils.getLegalMove(board, "h7", "h6"));
+        board.makeMove(TestUtils.getLegalMove(board, "a2", "a3"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h7", "h6"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "a3", "a4"));
-        board.makeMove(TestUtils.getLegalMove(board, "h6", "h5"));
+        board.makeMove(TestUtils.getLegalMove(board, "a3", "a4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h6", "h5"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "a4", "a5"));
-        board.makeMove(TestUtils.getLegalMove(board, "h5", "h4"));
+        board.makeMove(TestUtils.getLegalMove(board, "a4", "a5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h5", "h4"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "a5", "a6"));
-        board.makeMove(TestUtils.getLegalMove(board, "h4", "h3"));
+        board.makeMove(TestUtils.getLegalMove(board, "a5", "a6"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h4", "h3"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "a6", "a7"));
-        board.makeMove(TestUtils.getLegalMove(board, "h3", "h2"));
+        board.makeMove(TestUtils.getLegalMove(board, "a6", "a7"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h3", "h2"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "a7", "a8"));
-        board.makeMove(TestUtils.getLegalMove(board, "h2", "h1"));
+        board.makeMove(TestUtils.getLegalMove(board, "a7", "a8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h2", "h1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "a8", "b8"));
-        board.makeMove(TestUtils.getLegalMove(board, "h1", "g1"));
+        board.makeMove(TestUtils.getLegalMove(board, "a8", "b8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "h1", "g1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "b8", "c8"));
-        board.makeMove(TestUtils.getLegalMove(board, "g1", "f1"));
+        board.makeMove(TestUtils.getLegalMove(board, "b8", "c8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "g1", "f1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "c8", "d8"));
-        board.makeMove(TestUtils.getLegalMove(board, "f1", "e1"));
+        board.makeMove(TestUtils.getLegalMove(board, "c8", "d8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "f1", "e1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "d8", "e8"));
-        board.makeMove(TestUtils.getLegalMove(board, "e1", "d1"));
+        board.makeMove(TestUtils.getLegalMove(board, "d8", "e8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e1", "d1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "e8", "f8"));
-        board.makeMove(TestUtils.getLegalMove(board, "d1", "c1"));
+        board.makeMove(TestUtils.getLegalMove(board, "e8", "f8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d1", "c1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "f8", "g8"));
-        board.makeMove(TestUtils.getLegalMove(board, "c1", "b1"));
+        board.makeMove(TestUtils.getLegalMove(board, "f8", "g8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "c1", "b1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "g8", "h8"));
-        board.makeMove(TestUtils.getLegalMove(board, "b1", "a1"));
+        board.makeMove(TestUtils.getLegalMove(board, "g8", "h8"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "b1", "a1"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h8", "h7"));
-        board.makeMove(TestUtils.getLegalMove(board, "a1", "a2"));
+        board.makeMove(TestUtils.getLegalMove(board, "h8", "h7"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a1", "a2"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h7", "h6"));
-        board.makeMove(TestUtils.getLegalMove(board, "a2", "a3"));
+        board.makeMove(TestUtils.getLegalMove(board, "h7", "h6"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a2", "a3"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h6", "h5"));
-        board.makeMove(TestUtils.getLegalMove(board, "a3", "a4"));
+        board.makeMove(TestUtils.getLegalMove(board, "h6", "h5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a3", "a4"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h5", "h4"));
-        board.makeMove(TestUtils.getLegalMove(board, "a4", "a5"));
+        board.makeMove(TestUtils.getLegalMove(board, "h5", "h4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a4", "a5"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h4", "h3"));
-        board.makeMove(TestUtils.getLegalMove(board, "a5", "a6"));
+        board.makeMove(TestUtils.getLegalMove(board, "h4", "h3"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a5", "a6"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h3", "h2"));
-        board.makeMove(TestUtils.getLegalMove(board, "a6", "a7"));
+        board.makeMove(TestUtils.getLegalMove(board, "h3", "h2"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a6", "a7"), null);
 
-        board.makeMove(TestUtils.getLegalMove(board, "h2", "h1"));
-        board.makeMove(TestUtils.getLegalMove(board, "a7", "a8"));
+        board.makeMove(TestUtils.getLegalMove(board, "h2", "h1"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a7", "a8"), null);
 
         // 50 move rule not yet reached
-        board.makeMove(TestUtils.getLegalMove(board, "h1", "g1"));
+        board.makeMove(TestUtils.getLegalMove(board, "h1", "g1"), null);
         Assertions.assertFalse(Score.isFiftyMoveRule(board));
 
-        board.makeMove(TestUtils.getLegalMove(board, "a8", "b8"));
+        board.makeMove(TestUtils.getLegalMove(board, "a8", "b8"), null);
         // 50 move rule reached
         Assertions.assertTrue(Score.isFiftyMoveRule(board));
 

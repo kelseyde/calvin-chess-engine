@@ -34,7 +34,7 @@ public class Chess960Test {
 
         Move target = Move.fromUCI("f1h1", Move.CASTLE_FLAG);
         assertMove(board, target, true);
-        board.makeMove(target);
+        board.makeMove(target, null);
         assertKingAndRook(board, "f1", "g1", "h1", "f1");
 
         board.unmakeMove();
@@ -59,7 +59,7 @@ public class Chess960Test {
 
         Move target = Move.fromUCI("f1e1", Move.CASTLE_FLAG);
         assertMove(board, target, true);
-        board.makeMove(target);
+        board.makeMove(target, null);
         assertKingAndRook(board, "f1", "c1", "e1", "d1");
         board.unmakeMove();
         assertKingAndRook(board, "c1", "f1", "d1", "e1");
@@ -73,7 +73,7 @@ public class Chess960Test {
 
         Move target = Move.fromUCI("f1e1", Move.CASTLE_FLAG);
         assertMove(board, target, true);
-        board.makeMove(target);
+        board.makeMove(target, null);
         assertKingAndRook(board, "f1", "c1", "e1", "d1");
         board.unmakeMove();
         assertKingAndRook(board, "c1", "f1", "d1", "e1");
@@ -87,7 +87,7 @@ public class Chess960Test {
 
         Move target = Move.fromUCI("f1h1", Move.CASTLE_FLAG);
         assertMove(board, target, true);
-        board.makeMove(target);
+        board.makeMove(target, null);
         assertKingAndRook(board, "f1", "g1", "h1", "f1");
         board.unmakeMove();
         assertKingAndRook(board, "g1", "f1", "f1", "h1");
@@ -111,7 +111,7 @@ public class Chess960Test {
 
         Move target = Move.fromUCI("c1d1", Move.CASTLE_FLAG);
         assertMove(board, target, true);
-        board.makeMove(target);
+        board.makeMove(target, null);
         assertKingAndRook(board, "c1", "g1", "d1", "f1");
         board.unmakeMove();
         assertKingAndRook(board, "g1", "c1", "f1", "d1");

@@ -71,7 +71,7 @@ public class Engine {
         }
         for (Move move : command.moves()) {
             Move legalMove = move(move);
-            board.makeMove(legalMove);
+            board.makeMove(legalMove, null);
         }
         searcher.setPosition(board.copy());
     }
@@ -133,7 +133,7 @@ public class Engine {
 
     public Move extractPonderMove(Move bestMove) {
         TranspositionTable tt = searcher.getTranspositionTable();
-        board.makeMove(bestMove);
+        board.makeMove(bestMove, null);
         long key = board.key();
         HashEntry entry = tt.get(key, 0);
         board.unmakeMove();
@@ -151,7 +151,7 @@ public class Engine {
                 break;
             }
             pv.add(entry.move());
-            board.makeMove(entry.move());
+            board.makeMove(entry.move(), null);
             moves++;
         }
         IntStream.range(0, moves).forEach(i -> board.unmakeMove());

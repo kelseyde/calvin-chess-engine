@@ -43,7 +43,7 @@ public class Perft {
         }
         long totalMoveCount = 0;
         for (Move move : moves) {
-            board.makeMove(move);
+            board.makeMove(move, null);
             long moveCount = perft(board, depth - 1, originalDepth);
             if (depth == originalDepth) {
                 nodesPerMove.put(move, moveCount);

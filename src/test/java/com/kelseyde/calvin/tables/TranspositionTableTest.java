@@ -94,8 +94,8 @@ public class TranspositionTableTest {
     @Test
     public void testSimplePutAndGetExact() {
 
-        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"));
-        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"));
+        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"), null);
 
         // Do some evaluation on the node at this position.
         int flag = HashFlag.EXACT;
@@ -116,7 +116,7 @@ public class TranspositionTableTest {
         Assertions.assertEquals(eval, entry.score());
         Assertions.assertEquals(depth, entry.depth());
 
-        board.makeMove(TestUtils.getLegalMove(board, "d2", "d4"));
+        board.makeMove(TestUtils.getLegalMove(board, "d2", "d4"), null);
         flag = HashFlag.UPPER;
         bestMove = Move.fromUCI("e2e4");
         eval = 28666;
@@ -130,7 +130,7 @@ public class TranspositionTableTest {
         Assertions.assertEquals(eval, entry.score());
         Assertions.assertEquals(depth, entry.depth());
 
-        board.makeMove(TestUtils.getLegalMove(board, "g8", "f6"));
+        board.makeMove(TestUtils.getLegalMove(board, "g8", "f6"), null);
         flag = HashFlag.LOWER;
         eval = Score.MATE;
         depth = 10;
@@ -147,8 +147,8 @@ public class TranspositionTableTest {
     @Test
     public void testSimplePutAndGetNotFound() {
 
-        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"));
-        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"));
+        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"), null);
 
         // Do some evaluation on the node at this position.
         int flag = HashFlag.EXACT;
@@ -167,11 +167,11 @@ public class TranspositionTableTest {
         HashEntry entry = table.get(board.getState().getKey(), ply);
         Assertions.assertNull(entry);
 
-        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"));
+        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"), null);
         entry = table.get(board.getState().getKey(), ply);
         Assertions.assertNull(entry);
 
-        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"));
+        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"), null);
         entry = table.get(board.getState().getKey(), ply);
         Assertions.assertNotNull(entry);
 

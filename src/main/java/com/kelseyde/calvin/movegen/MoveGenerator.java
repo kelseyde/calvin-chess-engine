@@ -825,7 +825,7 @@ boolean white = board.isWhite();int from = move.from();int to = move.to();Piece 
         if (!isPseudoLegal(board, move))
             return false;
 
-        board.makeMove(move);
+        board.makeMove(move, null);
         boolean legal = !isCheck(board, !board.isWhite());
         board.unmakeMove();
 
@@ -888,7 +888,7 @@ boolean white = board.isWhite();int from = move.from();int to = move.to();Piece 
 
 
     private boolean leavesKingInCheck(Board board, Move move, boolean white) {
-        board.makeMove(move);
+        board.makeMove(move, null);
         int kingSquare = white ? Bits.next(board.getKing(true)) : Bits.next(board.getKing(false));
         boolean isAttacked = isAttacked(board, white, Bits.of(kingSquare));
         board.unmakeMove();

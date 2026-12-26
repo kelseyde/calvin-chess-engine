@@ -15,17 +15,17 @@ public class CheckTest {
     public void checkBlocksOtherMoves() {
 
         Board board = FEN.startpos().toBoard();
-        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"));
-        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"));
-        board.makeMove(TestUtils.getLegalMove(board, "d1", "h5"));
-        board.makeMove(TestUtils.getLegalMove(board, "d8", "h4"));
+        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d1", "h5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d8", "h4"), null);
 
         // check
-        board.makeMove(TestUtils.getLegalMove(board, "h5", "f7"));
+        board.makeMove(TestUtils.getLegalMove(board, "h5", "f7"), null);
 
         // try to ignore check with other moves
         Assertions.assertThrows(IllegalMoveException.class,
-                () -> board.makeMove(TestUtils.getLegalMove(board, "a7", "a6")));
+                () -> board.makeMove(TestUtils.getLegalMove(board, "a7", "a6"), null));
 
     }
 
@@ -33,13 +33,13 @@ public class CheckTest {
     public void cannotMovePinnedPawn() {
 
         Board board = FEN.startpos().toBoard();
-        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"));
-        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"));
-        board.makeMove(TestUtils.getLegalMove(board, "d1", "h5"));
+        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d1", "h5"), null);
 
         // black tries to move pinned f-pawn
         Assertions.assertThrows(IllegalMoveException.class,
-                () -> board.makeMove(TestUtils.getLegalMove(board, "f7", "f6")));
+                () -> board.makeMove(TestUtils.getLegalMove(board, "f7", "f6"), null));
 
     }
 
@@ -50,61 +50,61 @@ public class CheckTest {
 
         // black tries to en-passant with pinned e-pawn
         Assertions.assertThrows(IllegalMoveException.class,
-                () -> board.makeMove(TestUtils.getLegalMove(board, "e5", "d6")));
+                () -> board.makeMove(TestUtils.getLegalMove(board, "e5", "d6"), null));
 
     }
 
     @Test
     public void cannotMovePinnedKnight() {
         Board board = FEN.startpos().toBoard();
-        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"));
-        board.makeMove(TestUtils.getLegalMove(board, "f7", "f5"));
-        board.makeMove(TestUtils.getLegalMove(board, "e4", "f5"));
-        board.makeMove(TestUtils.getLegalMove(board, "e7", "e6"));
-        board.makeMove(TestUtils.getLegalMove(board, "d2", "d4"));
-        board.makeMove(TestUtils.getLegalMove(board, "e6", "f5"));
-        board.makeMove(TestUtils.getLegalMove(board, "d1", "e2"));
+        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "f7", "f5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e4", "f5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e7", "e6"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d2", "d4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e6", "f5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d1", "e2"), null);
         // block check with knight
-        board.makeMove(TestUtils.getLegalMove(board, "g8", "e7"));
-        board.makeMove(TestUtils.getLegalMove(board, "a2", "a4"));
+        board.makeMove(TestUtils.getLegalMove(board, "g8", "e7"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a2", "a4"), null);
         //try moving pinned knight
         Assertions.assertThrows(IllegalMoveException.class,
-                () -> board.makeMove(TestUtils.getLegalMove(board, "e7", "g8")));
+                () -> board.makeMove(TestUtils.getLegalMove(board, "e7", "g8"), null));
     }
 
     @Test
     public void cannotMovePinnedBishop() {
         Board board = FEN.startpos().toBoard();
-        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"));
-        board.makeMove(TestUtils.getLegalMove(board, "f7", "f5"));
-        board.makeMove(TestUtils.getLegalMove(board, "e4", "f5"));
-        board.makeMove(TestUtils.getLegalMove(board, "e7", "e6"));
-        board.makeMove(TestUtils.getLegalMove(board, "d2", "d4"));
-        board.makeMove(TestUtils.getLegalMove(board, "e6", "f5"));
-        board.makeMove(TestUtils.getLegalMove(board, "d1", "e2"));
+        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "f7", "f5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e4", "f5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e7", "e6"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d2", "d4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e6", "f5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d1", "e2"), null);
         // block check with bishop
-        board.makeMove(TestUtils.getLegalMove(board, "f8", "e7"));
-        board.makeMove(TestUtils.getLegalMove(board, "a2", "a4"));
+        board.makeMove(TestUtils.getLegalMove(board, "f8", "e7"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "a2", "a4"), null);
         //try moving pinned bishop
         Assertions.assertThrows(IllegalMoveException.class,
-                () -> board.makeMove(TestUtils.getLegalMove(board, "e7", "f8")));
+                () -> board.makeMove(TestUtils.getLegalMove(board, "e7", "f8"), null));
     }
 
     @Test
     public void cannotMoveFromCheckIntoAnotherCheck() {
 
         Board board = FEN.startpos().toBoard();
-        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"));
-        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"));
-        board.makeMove(TestUtils.getLegalMove(board, "d1", "h5"));
-        board.makeMove(TestUtils.getLegalMove(board, "d8", "h4"));
+        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d1", "h5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d8", "h4"), null);
 
         // check
-        board.makeMove(TestUtils.getLegalMove(board, "h5", "f7"));
+        board.makeMove(TestUtils.getLegalMove(board, "h5", "f7"), null);
 
         // try to move to another checked square
         Assertions.assertThrows(IllegalMoveException.class,
-                () -> board.makeMove(TestUtils.getLegalMove(board, "e8", "e7")));
+                () -> board.makeMove(TestUtils.getLegalMove(board, "e8", "e7"), null));
 
     }
 
@@ -112,15 +112,15 @@ public class CheckTest {
     public void canCaptureUnprotectedCheckingPiece() {
 
         Board board = FEN.startpos().toBoard();
-        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"));
-        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"));
-        board.makeMove(TestUtils.getLegalMove(board, "d1", "h5"));
-        board.makeMove(TestUtils.getLegalMove(board, "d8", "h4"));
+        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d1", "h5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d8", "h4"), null);
 
         // check
-        board.makeMove(TestUtils.getLegalMove(board, "h5", "f7"));
+        board.makeMove(TestUtils.getLegalMove(board, "h5", "f7"), null);
         // capture checking queen
-        board.makeMove(TestUtils.getLegalMove(board, "e8", "f7"));
+        board.makeMove(TestUtils.getLegalMove(board, "e8", "f7"), null);
 
     }
 
@@ -128,19 +128,19 @@ public class CheckTest {
     public void cannotCaptureProtectedCheckingPieceWithKing() {
 
         Board board = FEN.startpos().toBoard();
-        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"));
-        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"));
-        board.makeMove(TestUtils.getLegalMove(board, "f1", "c4"));
-        board.makeMove(TestUtils.getLegalMove(board, "b8", "c6"));
+        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "f1", "c4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "b8", "c6"), null);
         // wayward queen!
-        board.makeMove(TestUtils.getLegalMove(board, "d1", "h5"));
-        board.makeMove(TestUtils.getLegalMove(board, "d8", "e7"));
+        board.makeMove(TestUtils.getLegalMove(board, "d1", "h5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d8", "e7"), null);
 
         // check
-        board.makeMove(TestUtils.getLegalMove(board, "h5", "f7"));
+        board.makeMove(TestUtils.getLegalMove(board, "h5", "f7"), null);
         // try capturing checking queen with king
         Assertions.assertThrows(IllegalMoveException.class,
-                () -> board.makeMove(TestUtils.getLegalMove(board, "e8", "f7")));
+                () -> board.makeMove(TestUtils.getLegalMove(board, "e8", "f7"), null));
 
     }
 
@@ -148,18 +148,18 @@ public class CheckTest {
     public void canCaptureProtectedCheckingPieceWithOtherPiece() {
 
         Board board = FEN.startpos().toBoard();
-        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"));
-        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"));
-        board.makeMove(TestUtils.getLegalMove(board, "f1", "c4"));
-        board.makeMove(TestUtils.getLegalMove(board, "b8", "c6"));
+        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "f1", "c4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "b8", "c6"), null);
         // wayward queen!
-        board.makeMove(TestUtils.getLegalMove(board, "d1", "h5"));
-        board.makeMove(TestUtils.getLegalMove(board, "d8", "e7"));
+        board.makeMove(TestUtils.getLegalMove(board, "d1", "h5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d8", "e7"), null);
 
         // check
-        board.makeMove(TestUtils.getLegalMove(board, "h5", "f7"));
+        board.makeMove(TestUtils.getLegalMove(board, "h5", "f7"), null);
         // try capturing checking queen with queen
-        board.makeMove(TestUtils.getLegalMove(board, "e7", "f7"));
+        board.makeMove(TestUtils.getLegalMove(board, "e7", "f7"), null);
 
     }
 
@@ -167,23 +167,23 @@ public class CheckTest {
     public void cannotCastleOutOfCheck() {
 
         Board board = FEN.startpos().toBoard();
-        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"));
-        board.makeMove(TestUtils.getLegalMove(board, "e7", "e6"));
-        board.makeMove(TestUtils.getLegalMove(board, "d2", "d4"));
-        board.makeMove(TestUtils.getLegalMove(board, "d7", "d5"));
-        board.makeMove(TestUtils.getLegalMove(board, "e4", "d5"));
-        board.makeMove(TestUtils.getLegalMove(board, "e6", "d5"));
-        board.makeMove(TestUtils.getLegalMove(board, "g1", "f3"));
-        board.makeMove(TestUtils.getLegalMove(board, "g8", "f6"));
-        board.makeMove(TestUtils.getLegalMove(board, "f1", "d3"));
-        board.makeMove(TestUtils.getLegalMove(board, "f8", "d6"));
+        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e7", "e6"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d2", "d4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d7", "d5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e4", "d5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e6", "d5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "g1", "f3"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "g8", "f6"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "f1", "d3"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "f8", "d6"), null);
 
         // check
-        board.makeMove(TestUtils.getLegalMove(board, "d1", "e2"));
+        board.makeMove(TestUtils.getLegalMove(board, "d1", "e2"), null);
 
         // try to castle out of check
         Assertions.assertThrows(IllegalMoveException.class,
-                () -> board.makeMove(TestUtils.getLegalMove(board, "e8", "g8")));
+                () -> board.makeMove(TestUtils.getLegalMove(board, "e8", "g8"), null));
 
     }
 
@@ -191,18 +191,18 @@ public class CheckTest {
     public void cannotCastleThroughCheck() {
 
         Board board = FEN.startpos().toBoard();
-        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"));
-        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"));
-        board.makeMove(TestUtils.getLegalMove(board, "f2", "f4"));
-        board.makeMove(TestUtils.getLegalMove(board, "b7", "b6"));
-        board.makeMove(TestUtils.getLegalMove(board, "f1", "a6"));
-        board.makeMove(TestUtils.getLegalMove(board, "c8", "a6"));
-        board.makeMove(TestUtils.getLegalMove(board, "g1", "f3"));
-        board.makeMove(TestUtils.getLegalMove(board, "d7", "d6"));
+        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "e7", "e5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "f2", "f4"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "b7", "b6"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "f1", "a6"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "c8", "a6"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "g1", "f3"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "d7", "d6"), null);
 
         // try to castle through the bishop check
         Assertions.assertThrows(IllegalMoveException.class,
-                () -> board.makeMove(TestUtils.getLegalMove(board, "e1", "g1")));
+                () -> board.makeMove(TestUtils.getLegalMove(board, "e1", "g1"), null));
 
     }
 
@@ -214,7 +214,7 @@ public class CheckTest {
 
         // try to castle through the bishop check
         Assertions.assertThrows(IllegalMoveException.class,
-                () -> board.makeMove(TestUtils.getLegalMove(board, "e8", "c8")));
+                () -> board.makeMove(TestUtils.getLegalMove(board, "e8", "c8"), null));
 
     }
 
@@ -226,7 +226,7 @@ public class CheckTest {
 
         // try to step away on same rank as rook
         Assertions.assertThrows(IllegalMoveException.class,
-                () -> board.makeMove(TestUtils.getLegalMove(board, "f4", "g4")));
+                () -> board.makeMove(TestUtils.getLegalMove(board, "f4", "g4"), null));
 
     }
 
@@ -238,7 +238,7 @@ public class CheckTest {
 
         // try to step away on same diagonal as bishop
         Assertions.assertThrows(IllegalMoveException.class,
-                () -> board.makeMove(TestUtils.getLegalMove(board, "f4", "g3")));
+                () -> board.makeMove(TestUtils.getLegalMove(board, "f4", "g3"), null));
 
     }
 
@@ -249,9 +249,9 @@ public class CheckTest {
         String fen = "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - ";
         Board board = FEN.parse(fen).toBoard();
 
-        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"));
+        board.makeMove(TestUtils.getLegalMove(board, "e2", "e4"), null);
         Assertions.assertThrows(IllegalMoveException.class,
-                () -> board.makeMove(TestUtils.getLegalMove(board, "f4", "e3")));
+                () -> board.makeMove(TestUtils.getLegalMove(board, "f4", "e3"), null));
 
     }
 
@@ -262,8 +262,8 @@ public class CheckTest {
 
         Board board = FEN.parse(fen).toBoard();
 
-        board.makeMove(TestUtils.getLegalMove(board, "c7", "c5"));
-        board.makeMove(TestUtils.getLegalMove(board, "b5", "c6"));
+        board.makeMove(TestUtils.getLegalMove(board, "c7", "c5"), null);
+        board.makeMove(TestUtils.getLegalMove(board, "b5", "c6"), null);
 
     }
 

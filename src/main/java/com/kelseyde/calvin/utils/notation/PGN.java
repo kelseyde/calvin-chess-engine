@@ -31,7 +31,7 @@ public class PGN {
                 pgn.append((plyCount / 2 + 1)).append(". ");
             }
             pgn.append(moveString).append(" ");
-            boardCopy.makeMove(move);
+            boardCopy.makeMove(move, null);
         }
         return pgn.toString();
 

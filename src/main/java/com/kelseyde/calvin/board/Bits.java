@@ -65,6 +65,10 @@ public class Bits {
         return (board >>> 9) & ~File.H;
     }
 
+    public static long belowSquare(int square) {
+        return of(square) - 1;
+    }
+
     public static int[] collect(long bb) {
         int size = count(bb);
         int[] squares = new int[size];

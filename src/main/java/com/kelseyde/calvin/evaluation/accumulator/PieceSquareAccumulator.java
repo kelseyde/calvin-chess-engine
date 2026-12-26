@@ -1,6 +1,7 @@
-package com.kelseyde.calvin.evaluation;
+package com.kelseyde.calvin.evaluation.accumulator;
 
 import com.kelseyde.calvin.board.Colour;
+import com.kelseyde.calvin.evaluation.Network;
 import com.kelseyde.calvin.evaluation.feature.PieceSquareFeature;
 import jdk.incubator.vector.ShortVector;
 import jdk.incubator.vector.VectorSpecies;
@@ -13,7 +14,7 @@ import jdk.incubator.vector.VectorSpecies;
  * </p>
  * The Java Vector API is used to give the accumulator updates a performance boost via SIMD instructions.
  */
-public class Accumulator {
+public class PieceSquareAccumulator {
 
     private static final VectorSpecies<Short> SPECIES = ShortVector.SPECIES_PREFERRED;
     private static final int LOOP_LENGTH = SPECIES.loopBound(Network.L1_SIZE);
@@ -29,7 +30,7 @@ public class Accumulator {
     // meaning a full refresh is required.
     public final boolean[] needsRefresh;
 
-    public Accumulator() {
+    public PieceSquareAccumulator() {
         this.whiteFeatures = new short[Network.L1_SIZE];
         this.blackFeatures = new short[Network.L1_SIZE];
         this.update = new AccumulatorUpdate();
@@ -111,7 +112,7 @@ public class Accumulator {
         }
     }
 
-    public void apply(Accumulator parent, short[] weights, boolean whitePerspective, boolean mirror) {
+    public void apply(PieceSquareAccumulator parent, short[] weights, boolean whitePerspective, boolean mirror) {
         // Accumulator updates are 'fused' together, so that multiple feature updates can be applied in a single pass.
         short[] prev = parent.getFeatures(whitePerspective);
         short[] curr = getFeatures(whitePerspective);

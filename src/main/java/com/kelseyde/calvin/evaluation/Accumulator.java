@@ -19,19 +19,31 @@ public class Accumulator {
 
     public short[] whiteFeatures;
     public short[] blackFeatures;
-    public final boolean[] mirrored;
+
+    // The update to apply to this accumulator
+    public final AccumulatorUpdate update;
+    // Whether the update has already been applied to this accumulator
+    public final boolean[] computed;
+    // Whether the update contains a king move that changes bucket/crosses the central axis,
+    // meaning a full refresh is required.
+    public final boolean[] needsRefresh;
 
     public Accumulator() {
         this.whiteFeatures = new short[Network.L1_SIZE];
         this.blackFeatures = new short[Network.L1_SIZE];
-        this.mirrored = new boolean[2];
+        this.update = new AccumulatorUpdate();
+        this.computed = new boolean[2];
+        this.needsRefresh = new boolean[2];
     }
 
-    public void add(short[] weights, Feature feature, boolean whitePerspective) {
+    public short[] getFeatures(boolean whitePerspective) {
+        return whitePerspective ? whiteFeatures : blackFeatures;
+    }
+
+    public void add(short[] weights, Feature feature, boolean whitePerspective, boolean mirror) {
         // Add a single feature to the accumulator.
-        boolean mirror = mirrored[Colour.index(whitePerspective)];
         int offset = feature.index(whitePerspective, mirror) * Network.L1_SIZE;
-        short[] features = whitePerspective ? whiteFeatures : blackFeatures;
+        short[] features = getFeatures(whitePerspective);
 
         for (int i = 0; i < LOOP_LENGTH; i += SPECIES.length()) {
 
@@ -42,11 +54,10 @@ public class Accumulator {
         }
     }
 
-    public void sub(short[] weights, Feature feature, boolean whitePerspective) {
+    public void sub(short[] weights, Feature feature, boolean whitePerspective, boolean mirror) {
         // Subtract a single feature from the accumulator.
-        boolean mirror = mirrored[Colour.index(whitePerspective)];
         int offset = feature.index(whitePerspective, mirror) * Network.L1_SIZE;
-        short[] features = whitePerspective ? whiteFeatures : blackFeatures;
+        short[] features = getFeatures(whitePerspective);
 
         for (int i = 0; i < LOOP_LENGTH; i += SPECIES.length()) {
 
@@ -57,14 +68,14 @@ public class Accumulator {
         }
     }
 
-    public void addAddAddAdd(short[] weights, Feature feat1, Feature feat2, Feature feat3, Feature feat4, boolean whitePerspective) {
+    public void addAddAddAdd(short[] weights, Feature feat1, Feature feat2, Feature feat3, Feature feat4,
+                             boolean whitePerspective, boolean mirror) {
         // Add a quartet of features to the accumulator.
-        boolean mirror = mirrored[Colour.index(whitePerspective)];
         int offset1 = feat1.index(whitePerspective, mirror) * Network.L1_SIZE;
         int offset2 = feat2.index(whitePerspective, mirror) * Network.L1_SIZE;
         int offset3 = feat3.index(whitePerspective, mirror) * Network.L1_SIZE;
         int offset4 = feat4.index(whitePerspective, mirror) * Network.L1_SIZE;
-        short[] features = whitePerspective ? whiteFeatures : blackFeatures;
+        short[] features = getFeatures(whitePerspective);
 
         for (int i = 0; i < LOOP_LENGTH; i += SPECIES.length()) {
 
@@ -78,14 +89,14 @@ public class Accumulator {
         }
     }
 
-    public void subSubSubSub(short[] weights, Feature feat1, Feature feat2, Feature feat3, Feature feat4, boolean whitePerspective) {
+    public void subSubSubSub(short[] weights, Feature feat1, Feature feat2, Feature feat3, Feature feat4,
+                             boolean whitePerspective, boolean mirror) {
         // Subtract a quartet of features from the accumulator.
-        boolean mirror = mirrored[Colour.index(whitePerspective)];
         int offset1 = feat1.index(whitePerspective, mirror) * Network.L1_SIZE;
         int offset2 = feat2.index(whitePerspective, mirror) * Network.L1_SIZE;
         int offset3 = feat3.index(whitePerspective, mirror) * Network.L1_SIZE;
         int offset4 = feat4.index(whitePerspective, mirror) * Network.L1_SIZE;
-        short[] features = whitePerspective ? whiteFeatures : blackFeatures;
+        short[] features = getFeatures(whitePerspective);
 
         for (int i = 0; i < LOOP_LENGTH; i += SPECIES.length()) {
 
@@ -99,134 +110,65 @@ public class Accumulator {
         }
     }
 
-    public void apply(Accumulator prev, AccumulatorUpdate update, short[] whiteWeights, short[] blackWeights) {
+    public void apply(Accumulator parent, short[] weights, boolean whitePerspective, boolean mirror) {
         // Accumulator updates are 'fused' together, so that multiple feature updates can be applied in a single pass.
+        short[] prev = parent.getFeatures(whitePerspective);
+        short[] curr = getFeatures(whitePerspective);
         switch (update.getUpdateType()) {
-            case ADD -> add(prev, update, whiteWeights, blackWeights);
-            case ADD_SUB -> addSub(prev, update, whiteWeights, blackWeights);
-            case ADD_SUB_SUB -> addSubSub(prev, update, whiteWeights, blackWeights);
-            case ADD_ADD_SUB_SUB -> addAddSubSub(prev, update, whiteWeights, blackWeights);
+            case ADD_SUB -> addSub(prev, curr, weights, whitePerspective, mirror);
+            case ADD_SUB_SUB -> addSubSub(prev, curr, weights, whitePerspective, mirror);
+            case ADD_ADD_SUB_SUB -> addAddSubSub(prev, curr, weights, whitePerspective, mirror);
         }
+        computed[Colour.index(whitePerspective)] = true;
     }
 
-    public void add(Accumulator prev, AccumulatorUpdate update, short[] whiteWeights, short[] blackWeights) {
+    private void addSub(short[] prev, short[] curr, short[] weights, boolean whitePerspective, boolean mirror) {
 
-        Feature add1 = update.adds[0];
-
-        boolean whiteMirror = mirrored[Colour.WHITE];
-        boolean blackMirror = mirrored[Colour.BLACK];
-
-        int wOffset = add1.index(true, whiteMirror) * Network.L1_SIZE;
-        int bOffset = add1.index(false, blackMirror) * Network.L1_SIZE;
+        int offset1 = update.adds[0].index(whitePerspective, mirror) * Network.L1_SIZE;
+        int offset2 = update.subs[0].index(whitePerspective, mirror) * Network.L1_SIZE;
 
         for (int i = 0; i < LOOP_LENGTH; i += SPECIES.length()) {
 
-            ShortVector.fromArray(SPECIES, prev.whiteFeatures, i)
-                    .add(ShortVector.fromArray(SPECIES, whiteWeights, i + wOffset))
-                    .intoArray(whiteFeatures, i);
-
-            ShortVector.fromArray(SPECIES, prev.blackFeatures, i)
-                    .add(ShortVector.fromArray(SPECIES, blackWeights, i + bOffset))
-                    .intoArray(blackFeatures, i);
+            ShortVector.fromArray(SPECIES, prev, i)
+                    .add(ShortVector.fromArray(SPECIES, weights, i + offset1))
+                    .sub(ShortVector.fromArray(SPECIES, weights, i + offset2))
+                    .intoArray(curr, i);
 
         }
     }
 
-    public void addSub(Accumulator prev, AccumulatorUpdate update, short[] whiteWeights, short[] blackWeights) {
+    private void addSubSub(short[] prev, short[] curr, short[] weights, boolean whitePerspective, boolean mirror) {
 
-        Feature add1 = update.adds[0];
-        Feature sub1 = update.subs[0];
-
-        boolean whiteMirror = mirrored[Colour.WHITE];
-        boolean blackMirror = mirrored[Colour.BLACK];
-
-        int wOffset1 = add1.index(true, whiteMirror) * Network.L1_SIZE;
-        int bOffset1 = add1.index(false, blackMirror) * Network.L1_SIZE;
-        int wOffset2 = sub1.index(true, whiteMirror) * Network.L1_SIZE;
-        int bOffset2 = sub1.index(false, blackMirror) * Network.L1_SIZE;
+        int offset1 = update.adds[0].index(whitePerspective, mirror) * Network.L1_SIZE;
+        int offset2 = update.subs[0].index(whitePerspective, mirror) * Network.L1_SIZE;
+        int offset3 = update.subs[1].index(whitePerspective, mirror) * Network.L1_SIZE;
 
         for (int i = 0; i < LOOP_LENGTH; i += SPECIES.length()) {
 
-            ShortVector.fromArray(SPECIES, prev.whiteFeatures, i)
-                    .add(ShortVector.fromArray(SPECIES, whiteWeights, i + wOffset1))
-                    .sub(ShortVector.fromArray(SPECIES, whiteWeights, i + wOffset2))
-                    .intoArray(whiteFeatures, i);
-
-            ShortVector.fromArray(SPECIES, prev.blackFeatures, i)
-                    .add(ShortVector.fromArray(SPECIES, blackWeights, i + bOffset1))
-                    .sub(ShortVector.fromArray(SPECIES, blackWeights, i + bOffset2))
-                    .intoArray(blackFeatures, i);
+            ShortVector.fromArray(SPECIES, prev, i)
+                    .add(ShortVector.fromArray(SPECIES, weights, i + offset1))
+                    .sub(ShortVector.fromArray(SPECIES, weights, i + offset2))
+                    .sub(ShortVector.fromArray(SPECIES, weights, i + offset3))
+                    .intoArray(curr, i);
 
         }
     }
 
-    public void addSubSub(Accumulator prev, AccumulatorUpdate update, short[] whiteWeights, short[] blackWeights) {
+    private void addAddSubSub(short[] prev, short[] curr, short[] weights, boolean whitePerspective, boolean mirror) {
 
-        Feature add1 = update.adds[0];
-        Feature sub1 = update.subs[0];
-        Feature sub2 = update.subs[1];
-
-        boolean whiteMirror = mirrored[Colour.WHITE];
-        boolean blackMirror = mirrored[Colour.BLACK];
-
-        int wOffset1 = add1.index(true, whiteMirror) * Network.L1_SIZE;
-        int bOffset1 = add1.index(false, blackMirror) * Network.L1_SIZE;
-        int wOffset2 = sub1.index(true, whiteMirror) * Network.L1_SIZE;
-        int bOffset2 = sub1.index(false, blackMirror) * Network.L1_SIZE;
-        int wOffset3 = sub2.index(true, whiteMirror) * Network.L1_SIZE;
-        int bOffset3 = sub2.index(false, blackMirror) * Network.L1_SIZE;
+        int offset1 = update.adds[0].index(whitePerspective, mirror) * Network.L1_SIZE;
+        int offset2 = update.adds[1].index(whitePerspective, mirror) * Network.L1_SIZE;
+        int offset3 = update.subs[0].index(whitePerspective, mirror) * Network.L1_SIZE;
+        int offset4 = update.subs[1].index(whitePerspective, mirror) * Network.L1_SIZE;
 
         for (int i = 0; i < LOOP_LENGTH; i += SPECIES.length()) {
 
-            ShortVector.fromArray(SPECIES, prev.whiteFeatures, i)
-                    .add(ShortVector.fromArray(SPECIES, whiteWeights, i + wOffset1))
-                    .sub(ShortVector.fromArray(SPECIES, whiteWeights, i + wOffset2))
-                    .sub(ShortVector.fromArray(SPECIES, whiteWeights, i + wOffset3))
-                    .intoArray(whiteFeatures, i);
-
-            ShortVector.fromArray(SPECIES, prev.blackFeatures, i)
-                    .add(ShortVector.fromArray(SPECIES, blackWeights, i + bOffset1))
-                    .sub(ShortVector.fromArray(SPECIES, blackWeights, i + bOffset2))
-                    .sub(ShortVector.fromArray(SPECIES, blackWeights, i + bOffset3))
-                    .intoArray(blackFeatures, i);
-
-        }
-    }
-
-    public void addAddSubSub(Accumulator prev, AccumulatorUpdate update, short[] whiteWeights, short[] blackWeights) {
-
-        Feature add1 = update.adds[0];
-        Feature add2 = update.adds[1];
-        Feature sub1 = update.subs[0];
-        Feature sub2 = update.subs[1];
-
-        boolean whiteMirror = mirrored[Colour.WHITE];
-        boolean blackMirror = mirrored[Colour.BLACK];
-
-        int wOffset1 = add1.index(true, whiteMirror) * Network.L1_SIZE;
-        int bOffset1 = add1.index(false, blackMirror) * Network.L1_SIZE;
-        int wOffset2 = add2.index(true, whiteMirror) * Network.L1_SIZE;
-        int bOffset2 = add2.index(false, blackMirror) * Network.L1_SIZE;
-        int wOffset3 = sub1.index(true, whiteMirror) * Network.L1_SIZE;
-        int bOffset3 = sub1.index(false, blackMirror) * Network.L1_SIZE;
-        int wOffset4 = sub2.index(true, whiteMirror) * Network.L1_SIZE;
-        int bOffset4 = sub2.index(false, blackMirror) * Network.L1_SIZE;
-
-        for (int i = 0; i < LOOP_LENGTH; i += SPECIES.length()) {
-
-            ShortVector.fromArray(SPECIES, prev.whiteFeatures, i)
-                    .add(ShortVector.fromArray(SPECIES, whiteWeights, i + wOffset1))
-                    .add(ShortVector.fromArray(SPECIES, whiteWeights, i + wOffset2))
-                    .sub(ShortVector.fromArray(SPECIES, whiteWeights, i + wOffset3))
-                    .sub(ShortVector.fromArray(SPECIES, whiteWeights, i + wOffset4))
-                    .intoArray(whiteFeatures, i);
-
-            ShortVector.fromArray(SPECIES, prev.blackFeatures, i)
-                    .add(ShortVector.fromArray(SPECIES, blackWeights, i + bOffset1))
-                    .add(ShortVector.fromArray(SPECIES, blackWeights, i + bOffset2))
-                    .sub(ShortVector.fromArray(SPECIES, blackWeights, i + bOffset3))
-                    .sub(ShortVector.fromArray(SPECIES, blackWeights, i + bOffset4))
-                    .intoArray(blackFeatures, i);
+            ShortVector.fromArray(SPECIES, prev, i)
+                    .add(ShortVector.fromArray(SPECIES, weights, i + offset1))
+                    .add(ShortVector.fromArray(SPECIES, weights, i + offset2))
+                    .sub(ShortVector.fromArray(SPECIES, weights, i + offset3))
+                    .sub(ShortVector.fromArray(SPECIES, weights, i + offset4))
+                    .intoArray(curr, i);
 
         }
     }
@@ -237,12 +179,6 @@ public class Accumulator {
         } else {
             vectorCopy(features, blackFeatures, features.length);
         }
-    }
-
-    public void copyFrom(Accumulator accumulator) {
-        vectorCopy(accumulator.whiteFeatures, whiteFeatures, whiteFeatures.length);
-        vectorCopy(accumulator.blackFeatures, blackFeatures, blackFeatures.length);
-        System.arraycopy(accumulator.mirrored, 0, mirrored, 0, mirrored.length);
     }
 
     public static void vectorCopy(short[] src, short[] dest, int length) {
@@ -259,6 +195,11 @@ public class Accumulator {
         public int addCount = 0;
         public int subCount = 0;
 
+        public void clear() {
+            addCount = 0;
+            subCount = 0;
+        }
+
         public void pushAdd(Feature add) {
             adds[addCount++] = add;
         }
@@ -268,10 +209,7 @@ public class Accumulator {
         }
 
         public UpdateType getUpdateType() {
-            if (addCount == 1 && subCount == 0) {
-                return UpdateType.ADD;
-            }
-            else if (addCount == 1 && subCount == 1) {
+            if (addCount == 1 && subCount == 1) {
                 return UpdateType.ADD_SUB;
             }
             else if (addCount == 1 && subCount == 2) {
@@ -288,7 +226,6 @@ public class Accumulator {
     }
 
     public enum UpdateType {
-        ADD,
         ADD_SUB,
         ADD_SUB_SUB,
         ADD_ADD_SUB_SUB

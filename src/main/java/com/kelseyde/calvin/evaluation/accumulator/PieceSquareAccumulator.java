@@ -68,13 +68,13 @@ public class PieceSquareAccumulator {
         }
     }
 
-    public void addAddAddAdd(short[] weights,
-                             PieceSquareFeature feat1,
-                             PieceSquareFeature feat2,
-                             PieceSquareFeature feat3,
-                             PieceSquareFeature feat4,
-                             boolean whitePerspective,
-                             boolean mirror) {
+    public void add4(short[] weights,
+                     PieceSquareFeature feat1,
+                     PieceSquareFeature feat2,
+                     PieceSquareFeature feat3,
+                     PieceSquareFeature feat4,
+                     boolean whitePerspective,
+                     boolean mirror) {
         // Add a quartet of features to the accumulator.
         int offset1 = feat1.index(whitePerspective, mirror) * Network.L1_SIZE;
         int offset2 = feat2.index(whitePerspective, mirror) * Network.L1_SIZE;
@@ -94,13 +94,13 @@ public class PieceSquareAccumulator {
         }
     }
 
-    public void subSubSubSub(short[] weights,
-                             PieceSquareFeature feat1,
-                             PieceSquareFeature feat2,
-                             PieceSquareFeature feat3,
-                             PieceSquareFeature feat4,
-                             boolean whitePerspective,
-                             boolean mirror) {
+    public void sub4(short[] weights,
+                     PieceSquareFeature feat1,
+                     PieceSquareFeature feat2,
+                     PieceSquareFeature feat3,
+                     PieceSquareFeature feat4,
+                     boolean whitePerspective,
+                     boolean mirror) {
         // Subtract a quartet of features from the accumulator.
         int offset1 = feat1.index(whitePerspective, mirror) * Network.L1_SIZE;
         int offset2 = feat2.index(whitePerspective, mirror) * Network.L1_SIZE;
@@ -126,8 +126,8 @@ public class PieceSquareAccumulator {
         short[] curr = getFeatures(whitePerspective);
         switch (update.getUpdateType()) {
             case ADD_SUB -> addSub(prev, curr, weights, whitePerspective, mirror);
-            case ADD_SUB_SUB -> addSubSub(prev, curr, weights, whitePerspective, mirror);
-            case ADD_ADD_SUB_SUB -> addAddSubSub(prev, curr, weights, whitePerspective, mirror);
+            case ADD_SUB_SUB -> add1sub2(prev, curr, weights, whitePerspective, mirror);
+            case ADD_ADD_SUB_SUB -> add2sub2(prev, curr, weights, whitePerspective, mirror);
         }
         computed[Colour.index(whitePerspective)] = true;
     }
@@ -147,7 +147,7 @@ public class PieceSquareAccumulator {
         }
     }
 
-    private void addSubSub(short[] prev, short[] curr, short[] weights, boolean whitePerspective, boolean mirror) {
+    private void add1sub2(short[] prev, short[] curr, short[] weights, boolean whitePerspective, boolean mirror) {
 
         int offset1 = update.adds[0].index(whitePerspective, mirror) * Network.L1_SIZE;
         int offset2 = update.subs[0].index(whitePerspective, mirror) * Network.L1_SIZE;
@@ -164,7 +164,7 @@ public class PieceSquareAccumulator {
         }
     }
 
-    private void addAddSubSub(short[] prev, short[] curr, short[] weights, boolean whitePerspective, boolean mirror) {
+    private void add2sub2(short[] prev, short[] curr, short[] weights, boolean whitePerspective, boolean mirror) {
 
         int offset1 = update.adds[0].index(whitePerspective, mirror) * Network.L1_SIZE;
         int offset2 = update.adds[1].index(whitePerspective, mirror) * Network.L1_SIZE;

@@ -112,8 +112,8 @@ public class ThreatAccumulator {
     }
 
     public void pushPieceCreate(Board board, Piece piece, boolean white, int sq) {
-        long occ = board.getOccupied();
-        pushPiece(board, occ, piece, white, sq, true);
+        long occupied = board.getOccupied();
+        pushPiece(board, occupied, piece, white, sq, true);
         if (piece == Piece.PAWN) {
             long otherPawns = board.getPawns() & ~Bits.of(sq);
             pushPawnPairs(board, white, sq, otherPawns, true);
@@ -121,8 +121,8 @@ public class ThreatAccumulator {
     }
 
     public void pushPieceDestroy(Board board, Piece piece, boolean white, int sq) {
-        long occ = board.getOccupied();
-        pushPiece(board, occ, piece, white, sq, false);
+        long occupied = board.getOccupied();
+        pushPiece(board, occupied, piece, white, sq, false);
         if (piece == Piece.PAWN) {
             long otherPawns = board.getPawns() & ~Bits.of(sq);
             pushPawnPairs(board, white, sq, otherPawns, false);
@@ -130,9 +130,9 @@ public class ThreatAccumulator {
     }
 
     public void pushPieceTeleport(Board board, Piece piece, boolean white, int from, int to) {
-        long occ = board.getOccupied() & ~Bits.of(to);
-        pushPiece(board, occ, piece, white, from, false);
-        pushPiece(board, occ, piece, white, to, true);
+        long occupied = board.getOccupied() & ~Bits.of(to);
+        pushPiece(board, occupied, piece, white, from, false);
+        pushPiece(board, occupied, piece, white, to, true);
         if (piece == Piece.PAWN) {
             long otherPawns = board.getPawns() & ~Bits.of(to);
             pushPawnPairs(board, white, from, otherPawns, false);
@@ -146,11 +146,11 @@ public class ThreatAccumulator {
                                    Piece newPiece,
                                    boolean newWhite,
                                    int sq) {
-        long occ = board.getOccupied();
-        pushThreatsFrom(board, occ, oldPiece, oldWhite, sq, false);
-        pushThreatsFrom(board, occ, newPiece, newWhite, sq, true);
+        long occupied = board.getOccupied();
+        pushThreatsFrom(board, occupied, oldPiece, oldWhite, sq, false);
+        pushThreatsFrom(board, occupied, newPiece, newWhite, sq, true);
 
-        long attackers = attackingSliders(board, sq, occ) | attackingLeapers(board, sq);
+        long attackers = attackingSliders(board, sq, occupied) | attackingLeapers(board, sq);
         while (attackers != 0) {
             int from = Bits.next(attackers);
             Piece attacker = board.pieceAt(from);
@@ -169,17 +169,17 @@ public class ThreatAccumulator {
         }
     }
 
-    private void pushPiece(Board board, long occ, Piece piece, boolean white, int sq, boolean add) {
-        pushThreatsFrom(board, occ, piece, white, sq, add);
+    private void pushPiece(Board board, long occupied, Piece piece, boolean white, int sq, boolean add) {
+        pushThreatsFrom(board, occupied, piece, white, sq, add);
 
-        long sliders = attackingSliders(board, sq, occ) & occ;
+        long sliders = attackingSliders(board, sq, occupied) & occupied;
         while (sliders != 0) {
             int from = Bits.next(sliders);
             Piece slider = board.pieceAt(from);
             boolean whiteSlider = board.isWhite(from);
             long rayBeyond = Ray.beyond(from, sq);
-            long queenAttacks = Attacks.queenAttacks(sq, occ);
-            long revealed = rayBeyond & occ & queenAttacks;
+            long queenAttacks = Attacks.queenAttacks(sq, occupied);
+            long revealed = rayBeyond & occupied & queenAttacks;
             if (revealed != 0) {
                 int to = Bits.next(revealed);
                 pushThreat(slider, whiteSlider, from, board.pieceAt(to), board.isWhite(to), to, !add);
@@ -188,7 +188,7 @@ public class ThreatAccumulator {
             sliders = Bits.pop(sliders);
         }
 
-        long leapers = attackingLeapers(board, sq) & occ;
+        long leapers = attackingLeapers(board, sq) & occupied;
         while (leapers != 0) {
             int from = Bits.next(leapers);
             pushThreat(board.pieceAt(from), board.isWhite(from), from, piece, white, sq, add);
@@ -196,8 +196,8 @@ public class ThreatAccumulator {
         }
     }
 
-    private void pushThreatsFrom(Board board, long occ, Piece piece, boolean white, int sq, boolean add) {
-        long victims = Attacks.attacks(sq, piece, occ, white) & occ;
+    private void pushThreatsFrom(Board board, long occupied, Piece piece, boolean white, int sq, boolean add) {
+        long victims = Attacks.attacks(sq, piece, occupied, white) & occupied;
         while (victims != 0) {
             int to = Bits.next(victims);
             pushThreat(piece, white, sq, board.pieceAt(to), board.isWhite(to), to, add);
@@ -237,7 +237,9 @@ public class ThreatAccumulator {
         long queens = board.getQueens();
         long diagAttacks = Attacks.bishopAttacks(sq, occ);
         long orthAttacks = Attacks.rookAttacks(sq, occ);
-        return (diagAttacks & (bishops | queens)) | (orthAttacks & (rooks | queens));
+        long diagAttackers = diagAttacks & (bishops | queens);
+        long orthAttackers = orthAttacks & (rooks | queens);
+        return diagAttackers | orthAttackers;
     }
 
     private static long attackingLeapers(Board board, int sq) {
@@ -248,9 +250,9 @@ public class ThreatAccumulator {
         long blackPawnAttacks = Attacks.pawnAttacks(square, false);
         long whitePawnAttacks = Attacks.pawnAttacks(square, true);
         long knightAttacks = Attacks.knightAttacks(sq);
-        return (blackPawnAttacks & whitePawns)
-                | (whitePawnAttacks & blackPawns)
-                | (knightAttacks & knights);
+        long pawnAttackers = (blackPawnAttacks & whitePawns) | (whitePawnAttacks & blackPawns);
+        long knightAttackers = (knightAttacks & knights);
+        return pawnAttackers | knightAttackers;
     }
 
     private static int collectThreatIndices(Board board, boolean whitePerspective, int[] output, int count) {
@@ -337,7 +339,7 @@ public class ThreatAccumulator {
         int added = 0, subbed = 0;
 
         while (added + 1 < addCount && subbed + 1 < subCount) {
-            addAddSubSub(input, output, weights, adds[added++], adds[added++], subs[subbed++], subs[subbed++]);
+            add2sub2(input, output, weights, adds[added++], adds[added++], subs[subbed++], subs[subbed++]);
             input = output;
         }
         while (added < addCount && subbed < subCount) {
@@ -358,7 +360,7 @@ public class ThreatAccumulator {
         }
     }
 
-    private static void addAddSubSub(short[] input, short[] output, byte[] weights, int add1, int add2, int sub1, int sub2) {
+    private static void add2sub2(short[] input, short[] output, byte[] weights, int add1, int add2, int sub1, int sub2) {
         int offset1 = add1 * Network.L1_SIZE;
         int offset2 = add2 * Network.L1_SIZE;
         int offset3 = sub1 * Network.L1_SIZE;

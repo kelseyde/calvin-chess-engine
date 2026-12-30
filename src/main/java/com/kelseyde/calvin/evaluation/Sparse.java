@@ -30,7 +30,7 @@ public class Sparse {
         int count = 0;
         for (int i = 0; i < l0Outputs.length; i += SHORT_SPECIES.length()) {
             ShortVector inputVector = ShortVector.fromArray(SHORT_SPECIES, l0Outputs, i);
-            long nonZeroMask = inputVector.compare(VectorOperators.NE, (short) 0).toLong();
+            long nonZeroMask = getNonZeroMask(inputVector);
             for (int lane = 0; lane < SHORT_SPECIES.length(); lane += 8) {
                 int mask = (int) (nonZeroMask >>> lane) & 0xFF;
                 ShortVector nnzIndices = ShortVector.fromArray(ShortVector.SPECIES_128, NNZ_MASK_INDICES, mask * 8);
@@ -39,6 +39,10 @@ public class Sparse {
             }
         }
         return count;
+    }
+
+    private static long getNonZeroMask(ShortVector vector) {
+        return vector.compare(VectorOperators.NE, (short) 0).toLong();
     }
 
 }

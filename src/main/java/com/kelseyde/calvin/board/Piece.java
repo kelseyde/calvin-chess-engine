@@ -18,6 +18,7 @@ public enum Piece {
     public static final int COLOURED_COUNT = COUNT * 2;
     public static final int WHITE_PIECES = 6;
     public static final int BLACK_PIECES = 7;
+    public static final Piece[] VALUES = Piece.values();
 
     final int index;
 

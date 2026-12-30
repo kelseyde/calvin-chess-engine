@@ -317,7 +317,7 @@ public class NNUE {
             boolean white = colourIndex == 0;
             for (int pieceIndex = 0; pieceIndex < Piece.COUNT; pieceIndex++) {
 
-                Piece piece = Piece.values()[pieceIndex];
+                Piece piece = Piece.VALUES[pieceIndex];
                 long pieces = board.getPieces(piece, white);
                 long cachedPieces = cacheEntry.bitboards[pieceIndex] & cacheEntry.bitboards[Piece.COUNT + colourIndex];
 
@@ -341,12 +341,12 @@ public class NNUE {
 
         // Fuse together updates to the accumulator for efficiency.
         while (addIndex >= 4)
-            acc.addAddAddAdd(weights, adds[--addIndex], adds[--addIndex], adds[--addIndex], adds[--addIndex], whitePerspective, mirror);
+            acc.add4(weights, adds[--addIndex], adds[--addIndex], adds[--addIndex], adds[--addIndex], whitePerspective, mirror);
         while (addIndex > 0)
             acc.add(weights, adds[--addIndex], whitePerspective, mirror);
 
         while (subIndex >= 4)
-            acc.subSubSubSub(weights, subs[--subIndex], subs[--subIndex], subs[--subIndex], subs[--subIndex], whitePerspective, mirror);
+            acc.sub4(weights, subs[--subIndex], subs[--subIndex], subs[--subIndex], subs[--subIndex], whitePerspective, mirror);
         while (subIndex > 0)
             acc.sub(weights, subs[--subIndex], whitePerspective, mirror);
 

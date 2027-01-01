@@ -20,7 +20,7 @@ public class DrawByStalemateTest {
 
         Assertions.assertFalse(Score.isDraw(board));
 
-        board.makeMove(TestUtils.getLegalMove(board, "b1", "b6"));
+        board.makeMove(TestUtils.getLegalMove(board, "b1", "b6"), null);
 
         // king stalemated in the corner
         Assertions.assertTrue(moveGenerator.generateMoves(board).isEmpty());
@@ -33,7 +33,7 @@ public class DrawByStalemateTest {
         Board board = FEN.parse("4k3/4P3/3K4/8/8/8/8/8 w - - 0 1").toBoard();
         Assertions.assertFalse(Score.isDraw(board));
 
-        board.makeMove(TestUtils.getLegalMove(board, "d6", "e6"));
+        board.makeMove(TestUtils.getLegalMove(board, "d6", "e6"), null);
 
         // king stalemated by king and pawn
         Assertions.assertTrue(moveGenerator.generateMoves(board).isEmpty());
@@ -45,7 +45,7 @@ public class DrawByStalemateTest {
 
         Board board = FEN.parse("7k/8/6KP/5B2/8/8/8/8 w - - 0 1").toBoard();
 
-        board.makeMove(TestUtils.getLegalMove(board, "f5", "e6"));
+        board.makeMove(TestUtils.getLegalMove(board, "f5", "e6"), null);
 
         // king stalemated in the corner
         Assertions.assertTrue(moveGenerator.generateMoves(board).isEmpty());
@@ -58,7 +58,7 @@ public class DrawByStalemateTest {
         Board board = FEN.parse("7k/6p1/7P/4BBK1/8/8/1Q6/8 w - - 0 1").toBoard();
         Assertions.assertFalse(Score.isDraw(board));
 
-        board.makeMove(TestUtils.getLegalMove(board, "b2", "a2"));
+        board.makeMove(TestUtils.getLegalMove(board, "b2", "a2"), null);
 
         // even though pawn could pseudo-legally capture on h6 with check, it is pinned, therefore stalemate
         Assertions.assertTrue(moveGenerator.generateMoves(board).isEmpty());

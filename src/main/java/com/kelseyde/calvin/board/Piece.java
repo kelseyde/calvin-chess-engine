@@ -15,8 +15,10 @@ public enum Piece {
     KING    (5, "k");
 
     public static final int COUNT = 6;
+    public static final int COLOURED_COUNT = COUNT * 2;
     public static final int WHITE_PIECES = 6;
     public static final int BLACK_PIECES = 7;
+    public static final Piece[] VALUES = Piece.values();
 
     final int index;
 
@@ -50,6 +52,14 @@ public enum Piece {
             case KNIGHT -> PROMOTE_TO_KNIGHT_FLAG;
             default -> NO_FLAG;
         };
+    }
+
+    public static Piece fromColouredIndex(int colouredIndex) {
+        return Piece.values()[colouredIndex % Piece.COUNT];
+    }
+
+    public static boolean isColouredPieceWhite(int colouredIndex) {
+        return colouredIndex < Piece.COUNT;
     }
 
 }

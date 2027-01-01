@@ -879,8 +879,8 @@ public class Searcher implements Search {
     // Make the move on the board, and efficiently update the evaluation network and search stack entry.
     private void makeMove(ScoredMove move, Piece piece, Piece captured, SearchStackEntry sse) {
 
-        eval.makeMove(board, move.move());
-        board.makeMove(move.move());
+        eval.update(board, move.move());
+        board.makeMove(move.move(), eval.accumulatorStack[eval.current]);
         sse.move = move.move();
         sse.quiet = move.isQuiet();
         sse.piece = piece;

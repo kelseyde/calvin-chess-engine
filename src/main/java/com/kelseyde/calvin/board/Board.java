@@ -39,20 +39,21 @@ public class Board {
     // Updates the internal board representation with the move just made. Toggles the piece bitboards to
     // move the piece and remove the captured piece, plus special rules for pawn double-moves, castling,
     // promotion and en passant.
-    public boolean makeMove(Move move) {
+    public boolean makeMove(Move move, BoardObserver observer) {
 
         int from = move.from();
         int to = move.to();
         Piece piece = pieces[from];
         if (piece == null) return false;
+        if (observer == null) observer = NullBoardObserver.SINGLETON;
         Piece captured = move.isEnPassant() ? Piece.PAWN : pieces[to];
         states[ply] = state.copy();
 
-        if (move.isPawnDoubleMove())  makePawnDoubleMove(from, to);
-        else if (move.isCastling())   makeCastleMove(from, to);
-        else if (move.isPromotion())  makePromotionMove(from, to, move.promoPiece(), captured);
-        else if (move.isEnPassant())  makeEnPassantMove(from, to);
-        else                          makeStandardMove(from, to, piece, captured);
+        if (move.isPawnDoubleMove())  makePawnDoubleMove(from, to, observer);
+        else if (move.isCastling())   makeCastleMove(from, to, observer);
+        else if (move.isPromotion())  makePromotionMove(from, to, move.promoPiece(), captured, observer);
+        else if (move.isEnPassant())  makeEnPassantMove(from, to, observer);
+        else                          makeStandardMove(from, to, piece, captured, observer);
 
         updateState(from, to, piece, captured, move);
         moves[ply++] = move;
@@ -83,112 +84,150 @@ public class Board {
 
     }
 
-    private void makePawnDoubleMove(int from, int to) {
+    private void makePawnDoubleMove(int from, int to, BoardObserver observer) {
 
         updateBitboards(from, to, Piece.PAWN, white);
         updateMailbox(from, to, Piece.PAWN);
         updateKeys(from, to, Piece.PAWN, white);
+        observer.onPieceTeleport(this, Piece.PAWN, white, from, to);
 
     }
 
-    private void makeCastleMove(int from, int to) {
+    private void makeCastleMove(int from, int to, BoardObserver observer) {
 
         if (UCI.Options.chess960)
-            makeChess960CastleMove(from, to);
+            makeChess960CastleMove(from, to, observer);
         else
-            makeStandardCastleMove(from, to);
+            makeStandardCastleMove(from, to, observer);
 
     }
 
-    private void makeStandardCastleMove(int from, int to) {
+    private void makeStandardCastleMove(int from, int to, BoardObserver observer) {
 
         boolean kingside = Castling.isKingside(from, to);
 
         // Handle moving king
         updateBitboards(from, to, Piece.KING, white);
         updateMailbox(from, to, Piece.KING);
+        observer.onPieceTeleport(this, Piece.KING, white, from, to);
 
         // Handle moving rook
         int rookFrom = Castling.rookFrom(kingside, white);
         int rookTo = Castling.rookTo(kingside, white);
         updateBitboards(rookFrom, rookTo, Piece.ROOK, white);
         updateMailbox(rookFrom, rookTo, Piece.ROOK);
+        observer.onPieceTeleport(this, Piece.ROOK, white, rookFrom, rookTo);
 
         updateKeys(from, to, Piece.KING, white);
         updateKeys(rookFrom, rookTo, Piece.ROOK, white);
 
     }
 
-    private void makeChess960CastleMove(int from, int to) {
+    private void makeChess960CastleMove(int from, int to, BoardObserver observer) {
 
         boolean kingside = Castling.isKingside(from, to);
 
         // Unset king
         updateBitboard(from, Piece.KING, white);
         updateMailbox(from, null);
+        observer.onPieceDestroy(this, Piece.KING, white, from);
 
         // Unset rook
         // (in Chess960 the 'to' square of a castling move is the rook square)
         int rookTo = Castling.rookTo(kingside, white);
         updateBitboard(to, Piece.ROOK, white);
         updateMailbox(to, null);
+        observer.onPieceDestroy(this, Piece.ROOK, white, to);
 
         int kingTo = Castling.kingTo(kingside, white);
 
         // Set king
         updateBitboard(kingTo, Piece.KING, white);
         updateMailbox(kingTo, Piece.KING);
+        observer.onPieceCreate(this, Piece.KING, white, kingTo);
 
         // Set rook
         updateBitboard(rookTo, Piece.ROOK, white);
         updateMailbox(rookTo, Piece.ROOK);
+        observer.onPieceCreate(this, Piece.ROOK, white, rookTo);
 
         updateKeys(from, kingTo, Piece.KING, white);
         updateKeys(to, rookTo, Piece.ROOK, white);
 
     }
 
-    private void makeEnPassantMove(int from, int to) {
+    private void makeEnPassantMove(int from, int to, BoardObserver observer) {
 
-        // Handle capturing pawn
-        updateBitboards(from, to, Piece.PAWN, white);
-        updateMailbox(from, to, Piece.PAWN);
-        updateKeys(from, to, Piece.PAWN, white);
-        // Handle captured pawn
+        // Unset the capturing pawn
+        updateBitboard(from, Piece.PAWN, white);
+        updateMailbox(from, null);
+        observer.onPieceDestroy(this, Piece.PAWN, white, from);
+
+        // Unset the captured pawn
         int pawnSquare = white ? to - 8 : to + 8;
         updateBitboard(pawnSquare, Piece.PAWN, !white);
         updateMailbox(pawnSquare, null);
         updateKeys(pawnSquare, Piece.PAWN, !white);
+        observer.onPieceDestroy(this, Piece.PAWN, !white, pawnSquare);
+
+        // Set the capturing pawn
+        updateBitboard(to, Piece.PAWN, white);
+        updateMailbox(to, Piece.PAWN);
+        updateKeys(from, to, Piece.PAWN, white);
+        observer.onPieceCreate(this, Piece.PAWN, white, to);
 
     }
 
-    private void makePromotionMove(int from, int to, Piece promoted, Piece captured) {
+    private void makePromotionMove(int from, int to, Piece promoted, Piece captured, BoardObserver observer) {
 
         // Remove promoting pawn
         updateBitboard(from, Piece.PAWN, white);
+        updateMailbox(from, null);
         updateKeys(from, Piece.PAWN, white);
-        // Add promoted piece
-        updateBitboard(to, promoted, white);
-        updateMailbox(from, to, promoted);
-        updateKeys(to, promoted, white);
+        observer.onPieceDestroy(this, Piece.PAWN, white, from);
+
         if (captured != null) {
-            // Handle captured piece
+            // Unset captured piece
             updateBitboard(to, captured, !white);
             updateKeys(to, captured, !white);
         }
 
+        // Add promoted piece
+        updateBitboard(to, promoted, white);
+        updateMailbox(to, promoted);
+        updateKeys(to, promoted, white);
+
+        if (captured != null) {
+            observer.onPieceTransform(this, captured, !white, promoted, white, to);
+        } else {
+            observer.onPieceCreate(this, promoted, white, to);
+        }
+
     }
 
-    private void makeStandardMove(int from, int to, Piece piece, Piece captured) {
+    private void makeStandardMove(int from, int to, Piece piece, Piece captured, BoardObserver observer) {
 
-        // Handle moving piece
-        updateBitboards(from, to, piece, white);
-        updateKeys(from, to, piece, white);
-        updateMailbox(from, to, piece);
+        // Unset the piece on the from square
+        updateBitboard(from, piece, white);
+        updateMailbox(from, null);
+
         if (captured != null) {
-            // Remove captured piece
+            observer.onPieceDestroy(this, piece, white, from);
+
+            // Unset the captured piece
             updateBitboard(to, captured, !white);
             updateKeys(to, captured, !white);
+        }
+
+        // Set the piece on the to square
+        updateBitboard(to, piece, white);
+        updateMailbox(to, piece);
+        updateKeys(from, to, piece, white);
+
+        if (captured != null) {
+            observer.onPieceTransform(this, captured, !white, piece, white, to);
+        } else {
+            observer.onPieceTeleport(this, piece, white, from, to);
         }
 
     }
@@ -411,6 +450,10 @@ public class Board {
 
     public Piece pieceAt(int square) {
         return pieces[square];
+    }
+
+    public boolean isWhite(int square) {
+        return (getWhitePieces() & Bits.of(square)) != 0;
     }
 
     public Piece captured(Move move) {

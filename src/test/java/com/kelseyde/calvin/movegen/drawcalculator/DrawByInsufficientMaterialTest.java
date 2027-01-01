@@ -17,7 +17,7 @@ public class DrawByInsufficientMaterialTest {
 
         Assertions.assertFalse(Score.isDraw(board));
 
-        board.makeMove(TestUtils.getLegalMove(board, "e4", "d4"));
+        board.makeMove(TestUtils.getLegalMove(board, "e4", "d4"), null);
 
         // king captures queen -> K vs K
         Assertions.assertTrue(Score.isInsufficientMaterial(board));
@@ -32,7 +32,7 @@ public class DrawByInsufficientMaterialTest {
 
         Assertions.assertFalse(Score.isDraw(board));
 
-        board.makeMove(TestUtils.getLegalMove(board, "b4", "d6"));
+        board.makeMove(TestUtils.getLegalMove(board, "b4", "d6"), null);
 
         // bishop captures queen -> K vs KB
         Assertions.assertTrue(Score.isInsufficientMaterial(board));
@@ -47,7 +47,7 @@ public class DrawByInsufficientMaterialTest {
 
         Assertions.assertFalse(Score.isDraw(board));
 
-        board.makeMove(TestUtils.getLegalMove(board, "c4", "d6"));
+        board.makeMove(TestUtils.getLegalMove(board, "c4", "d6"), null);
 
         // knight captures queen -> K vs KN
         Assertions.assertTrue(Score.isInsufficientMaterial(board));
@@ -62,7 +62,7 @@ public class DrawByInsufficientMaterialTest {
 
         Assertions.assertFalse(Score.isDraw(board));
 
-        board.makeMove(TestUtils.getLegalMove(board, "b4", "d6"));
+        board.makeMove(TestUtils.getLegalMove(board, "b4", "d6"), null);
 
         // bishop captures queen -> KB vs KB
         Assertions.assertTrue(Score.isInsufficientMaterial(board));
@@ -77,7 +77,7 @@ public class DrawByInsufficientMaterialTest {
 
         Assertions.assertFalse(Score.isDraw(board));
 
-        board.makeMove(TestUtils.getLegalMove(board, "c4", "d6"));
+        board.makeMove(TestUtils.getLegalMove(board, "c4", "d6"), null);
 
         // knight captures queen -> KNN vs KN
         Assertions.assertFalse(Score.isInsufficientMaterial(board));

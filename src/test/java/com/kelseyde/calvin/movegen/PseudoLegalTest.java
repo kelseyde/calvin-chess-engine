@@ -69,7 +69,7 @@ public class PseudoLegalTest {
             if (!movegen.isPseudoLegal(board, move)) {
                 Assertions.fail(FEN.fromBoard(board) + " " + Move.toUCI(move));
             }
-            board.makeMove(move);
+            board.makeMove(move, null);
             totalMoveCount += pseudoLegalPerft(board, depth - 1);
             board.unmakeMove();
         }

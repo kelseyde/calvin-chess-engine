@@ -37,8 +37,8 @@ public class NNUETest {
         NNUE nnue = new NNUE(board);
 
         Move move = Move.fromUCI("e2e4");
-        nnue.makeMove(board, move);
-        board.makeMove(move);
+        nnue.update(board, move);
+        board.makeMove(move, nnue.accumulatorStack[nnue.current]);
 
         Assertions.assertEquals(nnue.evaluate(), new NNUE(board).evaluate());
 
@@ -52,8 +52,8 @@ public class NNUETest {
         NNUE nnue = new NNUE(board);
         Assertions.assertEquals(nnue.evaluate(), new NNUE(board).evaluate());
         Move move = Move.fromUCI("e1g1", Move.CASTLE_FLAG);
-        nnue.makeMove(board, move);
-        board.makeMove(move);
+        nnue.update(board, move);
+        board.makeMove(move, nnue.accumulatorStack[nnue.current]);
         Assertions.assertEquals(nnue.evaluate(), new NNUE(board).evaluate());
         board.unmakeMove();
         nnue.unmakeMove();
@@ -69,8 +69,8 @@ public class NNUETest {
         NNUE nnue = new NNUE(board);
         Assertions.assertEquals(nnue.evaluate(), new NNUE(board).evaluate());
         Move move = Move.fromUCI("e1c1", Move.CASTLE_FLAG);
-        nnue.makeMove(board, move);
-        board.makeMove(move);
+        nnue.update(board, move);
+        board.makeMove(move, nnue.accumulatorStack[nnue.current]);
         Assertions.assertEquals(nnue.evaluate(), new NNUE(board).evaluate());
         board.unmakeMove();
         nnue.unmakeMove();
@@ -87,8 +87,8 @@ public class NNUETest {
         NNUE nnue = new NNUE(board);
         Assertions.assertEquals(nnue.evaluate(), new NNUE(board).evaluate());
         Move move = Move.fromUCI("e1a1", Move.CASTLE_FLAG);
-        nnue.makeMove(board, move);
-        board.makeMove(move);
+        nnue.update(board, move);
+        board.makeMove(move, nnue.accumulatorStack[nnue.current]);
         Assertions.assertEquals(nnue.evaluate(), new NNUE(board).evaluate());
         board.unmakeMove();
         nnue.unmakeMove();
@@ -105,8 +105,8 @@ public class NNUETest {
         NNUE nnue = new NNUE(board);
         Assertions.assertEquals(nnue.evaluate(), new NNUE(board).evaluate());
         Move move = Move.fromUCI("e8g8", Move.CASTLE_FLAG);
-        nnue.makeMove(board, move);
-        board.makeMove(move);
+        nnue.update(board, move);
+        board.makeMove(move, nnue.accumulatorStack[nnue.current]);
         Assertions.assertEquals(nnue.evaluate(), new NNUE(board).evaluate());
         board.unmakeMove();
         nnue.unmakeMove();
@@ -122,8 +122,8 @@ public class NNUETest {
         NNUE nnue = new NNUE(board);
         Assertions.assertEquals(nnue.evaluate(), new NNUE(board).evaluate());
         Move move = Move.fromUCI("e8c8", Move.CASTLE_FLAG);
-        nnue.makeMove(board, move);
-        board.makeMove(move);
+        nnue.update(board, move);
+        board.makeMove(move, nnue.accumulatorStack[nnue.current]);
         Assertions.assertEquals(nnue.evaluate(), new NNUE(board).evaluate());
         board.unmakeMove();
         nnue.unmakeMove();
@@ -137,8 +137,8 @@ public class NNUETest {
         Board board = Board.from("rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2");
         NNUE nnue = new NNUE(board);
         Move move = Move.fromUCI("e1d2");
-        nnue.makeMove(board, move);
-        board.makeMove(move);
+        nnue.update(board, move);
+        board.makeMove(move, nnue.accumulatorStack[nnue.current]);
         Assertions.assertEquals(nnue.evaluate(), new NNUE(board).evaluate());
 
     }
@@ -149,8 +149,8 @@ public class NNUETest {
         Board board = Board.from("rnbq1bnr/ppppkppp/8/4p3/4P3/8/PPPPKPPP/RNBQ1BNR w - - 2 3");
         NNUE nnue = new NNUE(board);
         Move move = Move.fromUCI("e2e3");
-        nnue.makeMove(board, move);
-        board.makeMove(move);
+        nnue.update(board, move);
+        board.makeMove(move, nnue.accumulatorStack[nnue.current]);
         Assertions.assertEquals(nnue.evaluate(), new NNUE(board).evaluate());
 
     }
@@ -161,8 +161,8 @@ public class NNUETest {
         Board board = Board.from("rnbq1bnr/ppppkppp/8/4p3/4P3/8/PPPPKPPP/RNBQ1BNR w - - 2 3");
         NNUE nnue = new NNUE(board);
         Move move = Move.fromUCI("e2d3");
-        nnue.makeMove(board, move);
-        board.makeMove(move);
+        nnue.update(board, move);
+        board.makeMove(move, nnue.accumulatorStack[nnue.current]);
         Assertions.assertEquals(nnue.evaluate(), new NNUE(board).evaluate());
 
     }
@@ -173,8 +173,8 @@ public class NNUETest {
         Board board = Board.from("rn1q1bnr/ppp2ppp/8/3p4/4P3/PNK2kpb/1PPP3P/RNB4R b - - 0 12");
         NNUE nnue = new NNUE(board);
         Move move = Move.fromUCI("f3e2");
-        nnue.makeMove(board, move);
-        board.makeMove(move);
+        nnue.update(board, move);
+        board.makeMove(move, nnue.accumulatorStack[nnue.current]);
         Assertions.assertEquals(nnue.evaluate(), new NNUE(board).evaluate());
 
     }
@@ -187,8 +187,8 @@ public class NNUETest {
         NNUE nnue = new NNUE(board);
         Assertions.assertEquals(nnue.evaluate(), new NNUE(board).evaluate());
         Move move = Move.fromUCI("e4d5");
-        nnue.makeMove(board, move);
-        board.makeMove(move);
+        nnue.update(board, move);
+        board.makeMove(move, nnue.accumulatorStack[nnue.current]);
         Assertions.assertEquals(nnue.evaluate(), new NNUE(board).evaluate());
         board.unmakeMove();
         nnue.unmakeMove();
@@ -204,8 +204,8 @@ public class NNUETest {
         NNUE nnue = new NNUE(board);
         Assertions.assertEquals(nnue.evaluate(), new NNUE(board).evaluate());
         Move move = Move.fromUCI("e5d6", Move.EN_PASSANT_FLAG);
-        nnue.makeMove(board, move);
-        board.makeMove(move);
+        nnue.update(board, move);
+        board.makeMove(move, nnue.accumulatorStack[nnue.current]);
         Assertions.assertEquals(nnue.evaluate(), new NNUE(board).evaluate());
         board.unmakeMove();
         nnue.unmakeMove();
@@ -221,8 +221,8 @@ public class NNUETest {
         NNUE nnue = new NNUE(board);
         Assertions.assertEquals(nnue.evaluate(), new NNUE(board).evaluate());
         Move move = Move.fromUCI("b7a8", Move.PROMOTE_TO_QUEEN_FLAG);
-        nnue.makeMove(board, move);
-        board.makeMove(move);
+        nnue.update(board, move);
+        board.makeMove(move, nnue.accumulatorStack[nnue.current]);
         Assertions.assertEquals(nnue.evaluate(), new NNUE(board).evaluate());
         board.unmakeMove();
         nnue.unmakeMove();
@@ -277,8 +277,8 @@ public class NNUETest {
 
         for (int i = 0; i < 10; i++) {
             Move move = new MoveGenerator().generateMoves(board).get(0);
-            nnue.makeMove(board, move);
-            board.makeMove(move);
+            nnue.update(board, move);
+            board.makeMove(move, nnue.accumulatorStack[nnue.current]);
             Assertions.assertEquals(nnue.evaluate(), new NNUE(board).evaluate());
             board.unmakeMove();
             nnue.unmakeMove();

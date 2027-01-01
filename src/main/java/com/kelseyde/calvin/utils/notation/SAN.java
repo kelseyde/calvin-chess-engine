@@ -80,7 +80,7 @@ public class SAN {
             notation += "=" + promotionPieceType.code().toUpperCase();
         }
 
-        board.makeMove(move);
+        board.makeMove(move, null);
         if (moveGenerator.isCheck(board, board.isWhite())) {
             List<Move> legalMoves = moveGenerator.generateMoves(board);
             notation += legalMoves.isEmpty() ? "#" : "+";
